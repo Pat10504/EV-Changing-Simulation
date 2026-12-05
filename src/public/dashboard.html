@@ -75,10 +75,29 @@
           <span class="dial-label">หลังจัดการ</span>
           <small class="dial-alert"></small>
         </div>
-        <span class="dial-time">โหลดเทียบพิกัดหม้อแปลง · <span id="dialTime">รอผลจำลอง</span></span>
+        <span class="dial-time">โหลดเทียบพิกัดหม้อแปลง<span class="dial-divider"> · </span><span id="dialTime">รอผลจำลอง</span></span>
       </div>
     </div>
     <div class="bench-grid">
+      <section id="dailyOverview" class="plot-dock" aria-label="กราฟโหลด">
+        <div class="scope-heading"><div><span>โหลดรวมของพื้นที่ · % ของพิกัดหม้อแปลง</span><h2>ก่อนและหลังจัดสรรกำลังชาร์จ</h2></div>
+          <div class="plot-modes" role="group" aria-label="ช่วงข้อมูลบนกราฟ"><button id="livePlot" aria-pressed="true">ผลขณะจำลอง</button><button id="dayPlot" aria-pressed="false">ภาพรวมทั้งวัน</button></div>
+        </div>
+        <div class="scope-readout"><span class="clock-label">เวลาที่จำลองถึง</span><strong id="timeSlot">--:--</strong><div><span id="playbackState" class="playback-state">พร้อมเริ่ม</span> <span id="recordProgress">ยังไม่มีผลคำนวณ</span></div></div>
+        <div class="scope-plot">
+          <div id="liveCanvas" class="chart-box"><canvas id="loadChart" aria-label="กราฟโหลดตามเวลาที่จำลอง" role="img"></canvas></div>
+          <div id="dayCanvas" class="chart-box" hidden><canvas id="overviewChart" aria-label="กราฟโหลดที่คำนวณจากข้อมูลทั้งวัน" role="img"></canvas></div>
+
+        </div>
+        <div class="plot-summary">
+          <div id="plotEmpty" class="plot-empty"><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 18h6l3-7 5 13 4-16 3 10h5" stroke-linejoin="round" stroke-linecap="round"/></svg><strong>รอเริ่มจำลอง</strong><span>เลือกเวลา แล้วกด “เริ่มจำลอง” เพื่อดูโหลดบนกราฟ</span></div>
+          <div id="plotComparison" class="plot-comparison" hidden>
+            <span id="comparisonTime"></span>
+            <dl><div><dt>ก่อนจัดสรร</dt><dd id="comparisonBefore"></dd></div><div><dt>หลังจัดสรร</dt><dd id="comparisonAfter"></dd></div><div><dt>เกณฑ์ของรอบนี้</dt><dd id="comparisonLimit"></dd></div></dl>
+          </div>
+        </div>
+        <div class="scope-footnote"><p class="plot-caption" id="daySource">แกนตั้งแสดงโหลดเทียบกับพิกัดหม้อแปลง (%)</p><span id="chartRange" class="chart-range">% ของพิกัดหม้อแปลง</span></div>
+      </section>
       <section id="simulationControls" tabindex="-1" class="settings-dock" aria-label="พารามิเตอร์และคำสั่ง">
         <h2><svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7h9m5 0h4M3 17h3m5 0h10"/><circle cx="14.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg>ตั้งค่าการจำลอง</h2>
         <fieldset class="setup-group"><legend>ช่วงเวลาจำลอง</legend>
@@ -98,7 +117,6 @@
             <div class="field"><label for="duration">เวลาวงจร (s/รอบ)</label><select class="app-select" id="duration"><option>0.2</option><option selected>0.5</option><option>1</option><option>2</option></select></div>
           </div>
         </fieldset>
-        <div id="engineBar" class="engine-bar" hidden><div><strong>คิว MATLAB</strong><span id="engineText" role="status">กำลังตรวจคิว…</span></div><a id="activeBatchLink" hidden>เปิดชุดที่กำลังรัน →</a></div>
         <div class="dock-footer">
           <div class="run-controls" role="group" aria-label="ควบคุมการจำลอง">
           <button id="playButton" class="primary" type="button" title="เริ่มหรือเล่นต่อ"><svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.5v17l14-8.5z"/></svg><span id="playLabel">เริ่มจำลอง</span></button>
@@ -106,25 +124,11 @@
           <button id="resetButton" type="button" title="รีเซ็ตการเล่น"><svg class="icon-reset" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="icon-stop" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/></svg><span id="resetLabel">รีเซ็ต</span></button>
           <button id="newBatchButton" type="button" title="เลือกช่วงเวลาสำหรับชุดใหม่" hidden><svg class="icon-reset" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ตั้งชุดใหม่</span></button>
         </div>
-          <div id="batchContext" class="view-context" hidden><strong id="viewContext"></strong><span id="transportHint"></span></div>
+          <div id="engineBar" class="circuit-status" hidden>
+            <span id="engineText" role="status">กำลังตรวจสอบสถานะการทดลอง…</span>
+            <a id="activeBatchLink" hidden>เปิดชุดทดลองนี้ →</a>
+          </div>
         </div>
-      </section>
-      <section id="dailyOverview" class="plot-dock" aria-label="กราฟโหลด">
-        <div class="scope-heading"><div><span>โหลดรวมของพื้นที่ · % ของพิกัดหม้อแปลง</span><h2>ก่อนและหลังจัดสรรกำลังชาร์จ</h2></div>
-          <div class="plot-modes" role="group" aria-label="ช่วงข้อมูลบนกราฟ"><button id="livePlot" aria-pressed="true">ผลขณะจำลอง</button><button id="dayPlot" aria-pressed="false">ภาพรวมทั้งวัน</button></div>
-        </div>
-        <div class="scope-readout"><span class="clock-label">เวลาที่จำลองถึง</span><strong id="timeSlot">--:--</strong><div><span id="playbackState" class="playback-state">พร้อมเริ่ม</span> <span id="recordProgress">ยังไม่มีผลคำนวณ</span></div></div>
-        <div class="scope-plot">
-          <div id="liveCanvas" class="chart-box"><canvas id="loadChart" aria-label="กราฟโหลดตามเวลาที่จำลอง" role="img"></canvas></div>
-          <div id="dayCanvas" class="chart-box" hidden><canvas id="overviewChart" aria-label="กราฟโหลดที่คำนวณจากข้อมูลทั้งวัน" role="img"></canvas></div>
-
-        </div>
-        <div id="plotEmpty" class="plot-empty"><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 18h6l3-7 5 13 4-16 3 10h5" stroke-linejoin="round" stroke-linecap="round"/></svg><strong>รอเริ่มจำลอง</strong><span>เลือกเวลา แล้วกด “เริ่มจำลอง” เพื่อดูโหลดบนกราฟ</span></div>
-        <div id="plotComparison" class="plot-comparison" hidden>
-          <span id="comparisonTime"></span>
-          <dl><div><dt>ก่อนจัดสรร</dt><dd id="comparisonBefore"></dd></div><div><dt>หลังจัดสรร</dt><dd id="comparisonAfter"></dd></div><div><dt>เกณฑ์ของรอบนี้</dt><dd id="comparisonLimit"></dd></div></dl>
-        </div>
-        <div class="scope-footnote"><p class="plot-caption" id="daySource">แกนตั้งแสดงโหลดเทียบกับพิกัดหม้อแปลง (%)</p><span id="chartRange" class="chart-range">% ของพิกัดหม้อแปลง</span></div>
       </section>
     </div>
     <div id="dashboardMessage" class="dashboard-message" role="alert" hidden></div>

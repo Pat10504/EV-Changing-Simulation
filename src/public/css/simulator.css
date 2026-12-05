@@ -18,7 +18,7 @@
 .dial-hub { fill: #fffcef; }
 .dial-reading { display: block; font: 600 clamp(14px,1.2vw,18px)/1.1 ui-rounded,system-ui,sans-serif; }
 .dial-label { display: block; margin-top: 2px; font-size: 11px; }
-.dial-alert { display: block; font-size: 10px; line-height: 1.2; }
+.dial-alert { display: block; min-height: 1.2em; font-size: 10px; line-height: 1.2; }
 .dial-time { grid-column: 1/-1; font-size: 11px; }
 .bench-bar .mode-switch,.plot-modes {
   display: inline-flex; gap: 3px; padding: 4px; margin: 0; border-radius: 18px;
@@ -66,11 +66,9 @@
 .setup-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; align-items: end; }
 #matlabSettings { grid-template-columns: repeat(auto-fit,minmax(min(100%,86px),1fr)); }
 @media (min-width:781px) {
-  .bench-grid { grid-template-areas: "plot settings"; }
+  .bench-grid { grid-template-areas: "plot settings"; align-items: start; }
   .bench-grid > .settings-dock { grid-area: settings; }
-  .settings-dock .dock-footer { margin-top: auto; }
   .bench-grid > .plot-dock { grid-area: plot; }
-  .plot-dock .scope-plot { flex-grow: 1; }
 }
 .setup-fields .field { display: grid; gap: 4px; min-width: 0; margin: 0; }
 .setup-group .preset-times { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 9px; margin-top: 8px; }
@@ -98,8 +96,19 @@
 .dock-footer #pauseButton .icon-pause { display: block; }
 .dock-footer .view-context { margin-top: 8px; }
 .view-context strong { font-size: 12px; }
-.settings-dock .engine-bar { padding: 9px 18px; align-items: start; flex-direction: column; gap: 3px; }
+.circuit-status {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 10px;
+  margin-top: 9px; font-size: 12px; line-height: 1.5; color: #324d42;
+}
+.circuit-status [role="status"]::before {
+  content: ""; display: inline-block; width: 7px; height: 7px; margin-inline-end: 7px;
+  border-radius: 50%; background: #597366; vertical-align: .08em;
+}
+.circuit-status[data-state="running"] [role="status"]::before { background: #19785c; }
+.circuit-status:is([data-state="paused"],[data-state="pausing"],[data-state="stopping"]) [role="status"]::before { background: #a7611b; }
+.circuit-status a { color: #194f41; text-underline-offset: 3px; }
 .plot-dock {
+  container-type: inline-size;
   display: flex; flex-direction: column; padding: clamp(15px,2vw,25px); color: #f1fcf5;
   border-color: #ffffff48; background: linear-gradient(155deg, rgb(26 32 28 / .72), rgb(14 22 22 / .76));
   box-shadow: inset 0 1px #ffffff20, 0 9px 24px -12px #183b3666;
@@ -137,7 +146,14 @@
 .scope-readout .playback-state { margin: 0; color: #def1e9; background: #c8efde18; }
 .scope-readout #recordProgress, .plot-comparison dd, .dial-reading { font-variant-numeric: tabular-nums; }
 .scope-readout .playing { background: #b1efcf; color: #13422e; }
-.scope-plot { position: relative; height: clamp(200px, 27dvh, 280px); }
+.scope-plot { position: relative; height: clamp(300px, 39dvh, 420px); }
+.plot-summary { min-height: 42px; }
+@container (max-width: 720px) {
+  .plot-summary { min-height: 72px; }
+}
+@container (max-width: 440px) {
+  .plot-summary { min-height: 104px; }
+}
 .workspace .scope-plot .chart-box { position: absolute; inset: 0; height: auto; }
 /* Keep the reference line visible even when no records have been drawn. */
 .plot-empty { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 10px; border-top: 1px solid #ffffff38; padding: 10px 0 2px; }
@@ -243,6 +259,7 @@
   .scope-settings label { display: grid; gap: 2px; padding: 4px 6px; }
 }
 @media(max-width:600px) {
+  .plot-summary { min-height: 104px; }
   .plot-comparison { display: grid; }
   .plot-comparison dl { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
   .plot-comparison dl>div { display: grid; gap: 2px; }
@@ -257,6 +274,9 @@
   .workspace .bench-bar { gap: 8px; }
   .bench-bar .scene-title { align-self: center; }
   .load-gauges { width: 100%; align-self: center; }
+  .dial-time { line-height: 16px; }
+  .dial-time #dialTime { display: block; }
+  .dial-divider { display: none; }
   .load-instrument { padding-inline: 2px; }
   .dial-reading { font-size: 13px; }
 
@@ -372,7 +392,6 @@
   .workspace .bench-bar h2 { font-size: clamp(29px, 3vw, 44px); }
   .load-gauges { max-width: 238px; }
   .plot-dock { padding: 16px 20px; }
-  .scope-plot { height: clamp(180px, 24dvh, 216px); }
   .scope-readout { margin-top: 8px; padding-block: 6px; }
   .workspace .settings-dock > h2 { padding-block: 12px 8px; }
   .setup-group { margin-bottom: 10px; padding-top: 6px; }

@@ -60,25 +60,33 @@ function setupMatlabPlayback() {
     }
     if (matlabMode) controls()
   }
-  function describeQueue() {
-    el.activeBatchLink.hidden = !owner || owner.id === batchId || !queueKnown
-    if (!el.activeBatchLink.hidden) el.activeBatchLink.href = '/dashboard?mode=matlab&batch=' + encodeURIComponent(owner.id)
-    if (!queueKnown) return 'กำลังตรวจสอบว่าชุดใดใช้ MATLAB'
-    if (!owner) return 'ไม่มีชุดทดลองกำลังใช้ MATLAB'
-    const activity = { paused:'พักเพื่อตรวจงานเดิม', stopping:'กำลังหยุดหลังจบแถว', pausing:'กำลังพักหลังจบแถว' }[owner.status] || 'กำลังประมวลผล'
-    return `${activity} ${owner.time} · ชุด ${owner.start}–${owner.end} · ${owner.id.slice(0,8)}`
+  function showCircuitStatus() {
+    const otherOwner = queueKnown && owner && owner.id !== batchId
+    el.activeBatchLink.hidden = !otherOwner
+    if (otherOwner) el.activeBatchLink.href = '/dashboard?mode=matlab&batch=' + encodeURIComponent(owner.id)
+    const state = queueKnown ? owner?.status || batch?.status || 'idle' : 'unknown'
+    const time = owner?.time || batch?.rows[batch.current_index ?? 0]?.time
+    const at = time ? 'รอบ ' + time : 'รอบปัจจุบัน'
+    const messages = {
+      unknown:'กำลังตรวจสอบสถานะการทดลอง…',
+      idle:'ยังไม่มีชุดทดลองใช้ MATLAB',
+      ready:'พร้อมเริ่มชุดทดลอง',
+      running:'กำลังคำนวณ' + at,
+      pausing:'จะพักเมื่อจบ' + at,
+      stopping:'จะหยุดเมื่อจบ' + at,
+      paused:owner ? 'พักอยู่ · ตรวจงานเดิมก่อนทำต่อ' : 'พักอยู่ · กดจำลองต่อได้',
+      complete:'ทดลองครบทุกช่วงเวลา',
+      completed_with_errors:'จบชุดทดลองแล้ว · บางรอบไม่สำเร็จ',
+      stopped:'หยุดชุดทดลองแล้ว',
+    }
+    const text = (otherOwner ? 'ชุดอื่น · ' : '') + messages[state]
+    el.engineBar.dataset.state = state
+    if (el.engineText.textContent !== text) el.engineText.textContent = text
   }
   function controls() {
     const state = batch?.status
     const otherOwner = owner && owner.id !== batchId
-    el.engineText.textContent = describeQueue()
-    el.viewContext.textContent = batch ? `ชุดที่เปิด ${batch.rows[0].time}–${batch.rows.at(-1).time} · ${batch.id.slice(0,8)}` : 'ตั้งค่าชุดทดลองใหม่'
-    el.transportHint.textContent = otherOwner && queueKnown ? 'เปิดชุดที่ใช้ MATLAB เพื่อพักหรือหยุดชุดนั้น' :
-      state === 'pausing' ? 'รอผลแถวนี้แล้วพัก กดจำลองต่อได้' :
-      state === 'stopping' ? 'รอผลแถวนี้แล้วหยุด แถวที่ยังไม่เริ่มจะถูกยกเลิก' :
-      state === 'paused' ? 'กดจำลองต่อเพื่อทำงานที่ค้างไว้' :
-      ['complete','completed_with_errors','stopped'].includes(state) ? 'เปิดกราฟย้อนหลัง หรือกดชุดใหม่เพื่อเลือกเวลาอีกครั้ง' :
-      state === 'running' ? 'พักและหยุดมีผลหลังเก็บผลของแถวปัจจุบัน' : 'เริ่มจำลองเพื่อส่งคำสั่งให้ตู้ 50 kW ทีละช่วงเวลา'
+    showCircuitStatus()
     el.newBatchButton.hidden = !matlabMode || !batchId
     el.newBatchButton.disabled = busy
     const locked = busy || Boolean(batchId)
@@ -326,7 +334,6 @@ function setupMatlabPlayback() {
     el.latestMeasurement.hidden = !matlabMode || !batch?.rows.some(row => row.summary)
     el.newBatchButton.hidden = !matlabMode || !batchId
     document.body.dataset.mode = matlabMode ? 'matlab' : 'grid'
-    el.batchContext.hidden = !matlabMode
     el.engineBar.hidden = !matlabMode
     el.circuitSettings.hidden = !matlabMode
     for (const id of ['speedField','seekButton','manualLaunch']) el[id].hidden = matlabMode
