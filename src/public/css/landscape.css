@@ -60,3 +60,14 @@ body.landscape-app {
 }
 .landscape-app :is(button, summary, a, input, select, [tabindex]) { scroll-margin-block: 18px 100px; }
 .landscape-app .app-rail a:focus-visible,.landscape-app .app-rail button:focus-visible { outline-color: #c9efbe; }
+
+.landscape-app .page-title { color: #fffdf5; padding: clamp(23px,3.5vw,52px) 0 21px; }
+.landscape-app .page-title h2 { margin: 0; font-size: clamp(30px,3.2vw,48px); line-height: 1.2; letter-spacing: -.035em; }
+.landscape-app .page-title p { margin: 8px 0 0; font-size: 15px; text-shadow: 0 1px 5px #0009; }
+:is(.import-page .import-panel, .formulas-page .panel) {
+  background: var(--glass); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border: 1px solid #ffffff85; border-radius: 20px; box-shadow: var(--lift);
+}
+@media (prefers-reduced-transparency:reduce) {
+  :is(.import-page .import-panel, .formulas-page .panel) { background: #f5f7ee; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

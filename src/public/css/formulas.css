@@ -1,0 +1,12 @@
+.formulas-page .shell > .panel, .formulas-page .formula-flow, .formulas-page .formula-grid { margin-block: 0 16px; }
+.formulas-page .formula-hero { grid-template-columns: minmax(0, 1fr) minmax(150px, 220px); align-items: center; }
+.formulas-page .formula-hero h2 { font-size: clamp(22px, 2.3vw, 34px); line-height: 1.3; }
+.formulas-page .formula-triangle-card { min-height: 0; padding: 10px; }
+.formulas-page :is(.flow-card, .formula-card, .parameter-card, .example-results) { min-width: 0; }
+.formulas-page :is(.parameter-card, .example-inputs, .example-results, .formula-triangle-card) { background: rgb(255 255 255 / .62); border-radius: 12px; }
+.formulas-page :is(pre, code) { white-space: pre-wrap; overflow-wrap: anywhere; }
+.formulas-page .result-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@media (max-width: 600px) {
+  .formulas-page .formula-hero { grid-template-columns: minmax(0,1fr); }
+  .formulas-page .formula-triangle-card { justify-self: center; max-width: 200px; }
+}

@@ -69,6 +69,7 @@
 @media (min-width:781px) {
   .bench-grid { grid-template-areas: "plot settings"; }
   .bench-grid > .settings-dock { grid-area: settings; align-self: start; }
+  .load-workspace { container-type: inline-size; }
   .bench-grid > .load-workspace { grid-area: plot; }
 }
 .setup-fields .field { display: grid; gap: 4px; min-width: 0; margin: 0; }
@@ -97,7 +98,7 @@
 .dock-footer #pauseButton .icon-pause { display: block; }
 .dock-footer .view-context { margin-top: 8px; }
 .view-context strong { font-size: 12px; }
-.settings-dock .engine-bar { padding: 11px 18px; align-items: start; flex-direction: column; gap: 5px; }
+.settings-dock .engine-bar { padding: 9px 18px; align-items: start; flex-direction: column; gap: 3px; }
 .plot-dock {
   display: flex; flex-direction: column; padding: clamp(15px,2vw,25px); color: #f1fcf5;
   border-color: #ffffff48; background: linear-gradient(155deg, rgb(26 32 28 / .72), rgb(14 22 22 / .76));
@@ -136,7 +137,6 @@
 .scope-readout .playback-state { margin: 0; color: #def1e9; background: #c8efde18; }
 .scope-readout #recordProgress, .plot-comparison dd, .dial-reading { font-variant-numeric: tabular-nums; }
 .scope-readout .playing { background: #b1efcf; color: #13422e; }
-.jump-to-controls { display: none; }
 .load-workspace { min-width: 0; align-self: start; }
 .scope-plot { position: relative; height: clamp(200px, 27dvh, 280px); }
 .workspace .scope-plot .chart-box { position: absolute; inset: 0; height: auto; }
@@ -199,7 +199,6 @@
   .bench-grid { grid-template-columns: minmax(0,1fr); gap: 12px; }
   .dock-footer { padding: 11px 16px; }
   .scope-plot { height: clamp(210px, 30dvh, 270px); }
-  .jump-to-controls { display: inline-flex; align-items: center; min-height: 36px; margin-bottom: 8px; padding: 4px 12px; border-radius: 10px; background: #182b22e0; color: #f1f6ee; font-size: 13px; }
   .reading-history { margin-left: 0; }
 }
 @media(max-width:450px) {
@@ -288,7 +287,7 @@
 .control-indicator.normal p, .control-indicator p:empty { display: none; }
 .report-metrics {
   display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px;
-  margin: 12px 0; padding: 0;
+  margin: 10px 0 0; padding: 0;
 }
 .report-metrics > div, .circuit-reading .circuit-values > div {
   min-width: 0; padding: 10px 12px; border: 1px solid #8290878a;
@@ -305,7 +304,7 @@
 .slot-report .reading-strip dd { font-size: 16px; }
 .report-metrics dt { font-size: 13px; color: #40574c; }
 .report-metrics dd { margin: 0; }
-#allocationResults .report-metrics dd[id] {
+.load-workspace .report-metrics dd[id] {
   margin: 2px 0; font-size: clamp(18px,1.6vw,24px); line-height: 1.25;
   font-weight: 650; letter-spacing: -.025em; font-variant-numeric: tabular-nums;
 }
@@ -320,6 +319,9 @@
 .allocation-method summary { width: fit-content; padding: 5px 0; color: #235842; }
 .report-action { margin-top: 6px; }
 .report-action button { border: 1px solid #889f93; border-radius: 8px; padding: 6px 10px; color: #204f3b; background: #ffffffe0; font-size: 12px; }
+@container (max-width: 660px) {
+  .report-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
 @media (max-width:780px) {
   .energy-dashboard .slot-report { padding: 13px; }
   .report-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
@@ -365,4 +367,17 @@
   .circuit-values { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .circuit-heading { align-items: start; }
   .circuit-state { font-size: 12px; }
+}
+
+
+/* Keep the live trace and its four readings together on laptop displays. */
+@media (min-width: 781px) and (max-height: 900px) {
+  .workspace .bench-bar { min-height: 0; padding-block: 8px 12px; }
+  .workspace .bench-bar h2 { font-size: clamp(29px, 3vw, 44px); }
+  .load-gauges { max-width: 238px; }
+  .plot-dock { padding: 16px 20px; }
+  .scope-plot { height: clamp(180px, 24dvh, 216px); }
+  .scope-readout { margin-top: 8px; padding-block: 6px; }
+  .workspace .settings-dock > h2 { padding-block: 12px 8px; }
+  .setup-group { margin-bottom: 10px; padding-top: 6px; }
 }

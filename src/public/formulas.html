@@ -2,14 +2,15 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>สูตรคำนวณ | ระบบจำลองการจัดการพลังงาน EV</title>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/workspace.css">
+  <link rel="stylesheet" href="/css/landscape.css">
+  <link rel="stylesheet" href="/css/formulas.css">
 </head>
-<body class="workspace">
+<body class="landscape-app workspace formulas-page">
   <nav class="app-rail" aria-label="เมนูหลัก">
-    <a class="rail-brand" href="/dashboard" aria-label="หน้าหลัก"><img src="/assets/spu-logo.svg" alt="SPU"></a>
     <a href="/dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-6 4 3 7-9 M3 4v16h18"/></svg><span>จำลองโหลด</span></a>
     <a href="/upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v5h16v-5 M12 15V3m-5 5 5-5 5 5"/></svg><span>นำเข้าข้อมูล</span></a>
     <a href="/formulas" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h13l-8 8 8 8H5"/></svg><span>สูตรคำนวณ</span></a>
@@ -18,23 +19,22 @@
   <main class="shell">
     <header class="topbar project-header">
       <a class="brand project-brand" href="/dashboard">
-        <span class="brand-copy">
-          <span class="project-kicker">Engineering Calculation Center</span>
-          <h1>ศูนย์อธิบายสูตรคำนวณโหลดหม้อแปลง</h1>
-          <p>อธิบายว่า parameter ในหน้า Dashboard ถูกนำไปคำนวณ Base load, EV load, Total load, Overload และการปรับลดกำลังชาร์จอย่างไรตามหลัก P-Q-S</p>
+        <img class="brand-mark" src="/assets/spu-logo.svg" alt="SPU"><span class="brand-copy">
+          <span class="project-kicker">โครงงานวิศวกรรมไฟฟ้า | มหาวิทยาลัยศรีปทุม</span>
+          <h1>ระบบจำลองการจัดการพลังงานสำหรับสถานีชาร์จ EV</h1>
         </span>
       </a>
     </header>
 
+    <div class="page-title"><div><h2>สูตรคำนวณโหลดหม้อแปลง</h2><p>จากพิกัดหม้อแปลงและโหลดรายเวลา สู่กำลังชาร์จที่แต่ละตู้ได้รับ</p></div></div>
     <section class="formula-hero panel">
       <div>
-        <span class="project-kicker">สรุปแนวคิดหลัก</span>
-        <h2>หม้อแปลงดูที่ kVA, ตู้ EV ดูที่ kW</h2>
+        <h2>เทียบโหลดหม้อแปลงเป็น kVA จัดสรรกำลังชาร์จเป็น kW</h2>
         <p>ตู้ EV ระบุกำลังเป็น kW เพราะเป็นกำลังจริงที่จ่ายให้รถ แต่หม้อแปลงรับภาระเป็น kVA หรือ apparent power ดังนั้นระบบต้องใช้ Power Factor แปลง kW เป็น kVA ก่อนตรวจว่าโหลดเกินขีดจำกัดหรือไม่</p>
         <div class="formula-tags">
-          <span>Dashboard input -> MVA, Limit, PF</span>
-          <span>CSV input -> Base %, Active Chargers</span>
-          <span>Output -> kVA, kW, % กำลังที่เหลือ</span>
+          <span>ตั้งค่า · พิกัด ขีดจำกัด และ PF</span>
+          <span>ข้อมูลโหลด · โหลดพื้นฐานและจำนวนตู้ที่ชาร์จ</span>
+          <span>ผลลัพธ์ · โหลดรวมและกำลังต่อตู้</span>
         </div>
       </div>
       <div class="formula-triangle-card">
@@ -44,8 +44,8 @@
 
     <section class="panel">
       <div class="section-heading">
-        <h2>Parameter บน Dashboard ใช้ทำอะไร</h2>
-        <span class="small">ตัวแปรเดียวกับที่ใช้ใน code</span>
+        <h2>ค่าที่ใช้ในการจำลอง</h2>
+        <span class="small">ชื่อและหน่วยของตัวแปรในระบบ</span>
       </div>
       <div class="parameter-grid">
         <article class="parameter-card">
@@ -81,7 +81,7 @@
         <article class="parameter-card">
           <span class="parameter-name">ความเร็วจำลอง</span>
           <strong>interval_ms</strong>
-          <p>กำหนดว่า backend จะอ่านข้อมูลจาก Supabase ทุกกี่มิลลิวินาที ไม่มีผลต่อสูตรไฟฟ้า</p>
+          <p>กำหนดระยะห่างระหว่างการแสดงแต่ละแถวในโหมดคำนวณโหลด ส่วนโหมด MATLAB จะรอผลวงจรก่อนเดินไปแถวถัดไป</p>
           <code>1 record / interval_ms</code>
         </article>
       </div>
