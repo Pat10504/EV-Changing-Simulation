@@ -7,19 +7,18 @@
   justify-self: center; width: min(100%, 310px); display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
   gap: 4px 8px; text-align: center;
 }
-.load-instrument {
-  min-width: 0; padding: 5px 8px 4px; border-radius: 15px; border: 1px solid #ffffff34;
-  background: rgb(15 34 29 / .58); color: #f4f9ed;
-}
-.dial-face { position: relative; }
-.dial-face svg { display: block; width: 100%; }
-.dial-track { stroke: #ffffff65; stroke-width: 3; }
-.dial-ticks { stroke: #f3f5dbaf; stroke-width: 3; }
+.load-instrument { min-width: 0; color: #fffdf6; text-shadow: 0 1px 4px #10221ce6; }
+.dial-face { width: min(100%, 116px); margin-inline: auto; }
+.dial-face svg { display: block; width: 100%; filter: drop-shadow(0 1px 2px #13221a88); }
+.dial-track { stroke: #ffffff80; stroke-width: 3; }
+.dial-ticks { stroke: #f3f5dbcf; stroke-width: 3; }
 .dial-arc { stroke: #dceeb9; stroke-width: 4; }
 .over-limit .dial-arc { stroke: #f46b70; }
-.dial-reading { position: absolute; inset: auto 0 10%; font: 550 clamp(20px,1.75vw,27px)/1 ui-rounded,system-ui,sans-serif; letter-spacing: -.05em; }
-.dial-label { font-size: 13px; font-weight: 650; }
-.dial-alert { display: block; min-height: 1.2em; font-size: 10px; line-height: 1.2; }
+.dial-needle { fill: #fffcef; transform-origin: 90px 91px; }
+.dial-hub { fill: #fffcef; }
+.dial-reading { display: block; font: 600 clamp(14px,1.2vw,18px)/1.1 ui-rounded,system-ui,sans-serif; }
+.dial-label { display: block; margin-top: 2px; font-size: 11px; }
+.dial-alert { display: block; font-size: 10px; line-height: 1.2; }
 .dial-time { grid-column: 1/-1; font-size: 11px; }
 .bench-bar .mode-switch,.plot-modes {
   display: inline-flex; gap: 3px; padding: 4px; margin: 0; border-radius: 18px;
@@ -68,9 +67,10 @@
 #matlabSettings { grid-template-columns: repeat(auto-fit,minmax(min(100%,86px),1fr)); }
 @media (min-width:781px) {
   .bench-grid { grid-template-areas: "plot settings"; }
-  .bench-grid > .settings-dock { grid-area: settings; align-self: start; }
-  .load-workspace { container-type: inline-size; }
-  .bench-grid > .load-workspace { grid-area: plot; }
+  .bench-grid > .settings-dock { grid-area: settings; }
+  .settings-dock .dock-footer { margin-top: auto; }
+  .bench-grid > .plot-dock { grid-area: plot; }
+  .plot-dock .scope-plot { flex-grow: 1; }
 }
 .setup-fields .field { display: grid; gap: 4px; min-width: 0; margin: 0; }
 .setup-group .preset-times { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 9px; margin-top: 8px; }
@@ -137,7 +137,6 @@
 .scope-readout .playback-state { margin: 0; color: #def1e9; background: #c8efde18; }
 .scope-readout #recordProgress, .plot-comparison dd, .dial-reading { font-variant-numeric: tabular-nums; }
 .scope-readout .playing { background: #b1efcf; color: #13422e; }
-.load-workspace { min-width: 0; align-self: start; }
 .scope-plot { position: relative; height: clamp(200px, 27dvh, 280px); }
 .workspace .scope-plot .chart-box { position: absolute; inset: 0; height: auto; }
 /* Keep the reference line visible even when no records have been drawn. */
@@ -208,7 +207,6 @@
   .energy-dashboard .project-header { gap: 7px; }
   .workspace .bench-bar { gap: 6px; padding-inline: 1px; }
   .workspace .bench-bar h2 { font-size: clamp(23px,6.3vw,29px); }
-  .dial-reading { font-size: 21px; }
   .dial-label,.dial-time { font-size: 10px; }
 }
 
@@ -224,6 +222,7 @@
 .reading-strip :is(label,dt,.reading-history),.reading-history #slotRuns a { color: #40594d; }
 .reading-strip dl>div { border-color: #86ae97; }
 @media (prefers-reduced-motion:no-preference) {
+  .dial-needle { transition: transform .15s ease-out; }
   .dial-arc { transition: stroke-dasharray .15s ease-out; }
 }
 @media (prefers-reduced-transparency:reduce) {
@@ -259,7 +258,7 @@
   .bench-bar .scene-title { align-self: center; }
   .load-gauges { width: 100%; align-self: center; }
   .load-instrument { padding-inline: 2px; }
-  .dial-reading { font-size: clamp(14px,3.6vw,21px); }
+  .dial-reading { font-size: 13px; }
 
 }
 
@@ -304,7 +303,7 @@
 .slot-report .reading-strip dd { font-size: 16px; }
 .report-metrics dt { font-size: 13px; color: #40574c; }
 .report-metrics dd { margin: 0; }
-.load-workspace .report-metrics dd[id] {
+#allocationResults .report-metrics dd[id] {
   margin: 2px 0; font-size: clamp(18px,1.6vw,24px); line-height: 1.25;
   font-weight: 650; letter-spacing: -.025em; font-variant-numeric: tabular-nums;
 }
@@ -319,9 +318,6 @@
 .allocation-method summary { width: fit-content; padding: 5px 0; color: #235842; }
 .report-action { margin-top: 6px; }
 .report-action button { border: 1px solid #889f93; border-radius: 8px; padding: 6px 10px; color: #204f3b; background: #ffffffe0; font-size: 12px; }
-@container (max-width: 660px) {
-  .report-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
-}
 @media (max-width:780px) {
   .energy-dashboard .slot-report { padding: 13px; }
   .report-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }

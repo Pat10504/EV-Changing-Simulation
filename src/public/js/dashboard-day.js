@@ -51,6 +51,7 @@ function setupDayView() {
     gauge.querySelector('.dial-reading').textContent = formatNumber(percent) + '%'
     const arc = Math.max(0, Math.min(100, percent))
     gauge.querySelector('.dial-arc').setAttribute('stroke-dasharray', arc + ' 100')
+    gauge.querySelector('.dial-needle').style.transform = 'rotate(' + (arc * 1.8) + 'deg)'
     gauge.classList.toggle('over-limit', overLimit)
     gauge.querySelector('.dial-alert').textContent = overLimit ? 'เกินขีดจำกัด' : ''
   }
