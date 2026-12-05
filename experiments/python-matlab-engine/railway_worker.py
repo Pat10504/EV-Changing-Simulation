@@ -6,6 +6,7 @@ from http.client import HTTPConnection, HTTPException
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import certifi
 import socketio
 
 NAMESPACE = "/matlab-worker"
@@ -41,7 +42,10 @@ def main():
     if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment or parsed.path not in ("", "/") or len(token) < 32:
         raise ValueError("Check HTTPS origin and worker token in worker-config.json")
     while True:
-        client = socketio.Client(reconnection=False)
+        client = socketio.Client(
+            reconnection=False,
+            websocket_extra_options={"sslopt": {"ca_certs": certifi.where()}},
+        )
         client.on("circuit:request", forward, namespace=NAMESPACE)
         try:
             client.connect(url, auth={"token": token}, namespaces=[NAMESPACE], transports=["websocket"])
