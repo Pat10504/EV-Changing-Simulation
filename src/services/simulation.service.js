@@ -8,6 +8,7 @@ export function createSimulation({ readRecords = getLoadPatterns, readChargers =
   let records = []
   let chargers = []
   let currentIndex = 0
+  let runStartIndex = 0
   let intervalId = null
   let io = null
   let lastResult = null
@@ -62,6 +63,10 @@ export function createSimulation({ readRecords = getLoadPatterns, readChargers =
     return { nextRecords, nextChargers, nextConfig, intervalMs, index, hasTime }
   }
   function applyPrepared(next) {
+    if (next.hasTime || next.index === 0 || !lastResult ||
+        Object.keys(next.nextConfig).some(key => next.nextConfig[key] !== currentConfig[key])) {
+      runStartIndex = next.index
+    }
     stopTimer()
     records = next.nextRecords
     chargers = next.nextChargers
@@ -80,8 +85,9 @@ export function createSimulation({ readRecords = getLoadPatterns, readChargers =
   }
   function emitCurrent(includeHistory = false) {
     if (!records.length) return
-    if (currentIndex >= records.length) currentIndex = 0
+    if (currentIndex >= records.length) { currentIndex = 0; runStartIndex = 0 }
     lastResult = { ...resultAt(currentIndex), index: currentIndex, totalRecords: records.length,
+      runStartIndex,
       running: intervalId !== null, updatedAt: new Date().toISOString() }
     io?.emit('simulation:update', { ...lastResult, ...(includeHistory ? { chartHistory: chartHistory(currentIndex) } : {}) })
     currentIndex++

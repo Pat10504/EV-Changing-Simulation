@@ -1,0 +1,92 @@
+/* Keep the original form controls so labels, validation and change events
+   continue to use the same element in simulation and circuit modes. */
+select.app-select {
+  color: #193c30;
+  background-color: rgb(255 255 255 / .9);
+  border: 1px solid #a9b8b0;
+  border-radius: 11px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+select.app-select:hover:enabled { border-color: #778e80; }
+select.app-select:focus-visible {
+  outline: 2px solid #27664e;
+  outline-offset: 2px;
+}
+select.app-select:disabled { cursor: default; color: #65726a; }
+
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  select.app-select, select.app-select::picker(select) { appearance: base-select; }
+  select.app-select {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .6em;
+    text-align: start;
+  }
+  select.app-select::picker-icon, details > summary::after {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  select.app-select:open {
+    border-color: #54836c;
+    box-shadow: 0 0 0 3px rgb(64 115 87 / .14);
+  }
+  select.app-select:open::picker-icon, details[open] > summary::after {
+    transform: translateY(2px) rotate(225deg);
+  }
+  select.app-select::picker(select) {
+    box-sizing: border-box;
+    min-inline-size: anchor-size(width);
+    max-inline-size: calc(100vw - 16px);
+    max-block-size: min(257px, 42dvh); /* Seven full rows on desktop. */
+    margin-block: 5px;
+    padding: 5px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #99aca0 transparent;
+    border: 1px solid rgb(122 138 128 / .68);
+    border-radius: 14px;
+    background: rgb(250 252 249 / .95);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 10px 26px rgb(22 40 30 / .19), inset 0 1px rgb(255 255 255 / .85);
+    color: #223c31;
+    font: 500 14px/1.4 system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  select.app-select option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    min-height: 35px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  select.app-select option::checkmark { order: 1; color: #206248; }
+  select.app-select option:checked { background: #dbeae0; color: #153e2c; font-weight: 650; }
+  select.app-select option:hover { background: #e8efe9; }
+  select.app-select option:focus-visible { outline: 2px solid #45765d; outline-offset: -2px; }
+  select.app-select option:disabled { color: #68756e; cursor: default; }
+
+  details > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  details > summary::marker { content: ""; }
+  details > summary::-webkit-details-marker { display: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    select.app-select::picker-icon, details > summary::after { transition: transform .16s ease; }
+    select.app-select:open::picker(select) { animation: choice-open .14s ease-out; }
+    @keyframes choice-open { from { opacity: 0; } to { opacity: 1; } }
+  }
+  @media (pointer: coarse) { select.app-select option { min-height: 44px; } }
+  @media (prefers-reduced-transparency: reduce) {
+    select.app-select::picker(select) { background: #fafcf9; backdrop-filter: none; }
+  }
+}

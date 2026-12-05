@@ -4,6 +4,7 @@ import { CSV_FIELDS } from '../config/constants.js'
 function parseCSVInput(input) {
   return new Promise((resolve, reject) => {
     parse(input, {
+      bom: true,
       columns: true,
       skip_empty_lines: true,
       trim: true,

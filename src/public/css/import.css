@@ -1,0 +1,40 @@
+/* Dataset preparation uses the same landscape and navigation as the simulator. */
+.import-page .page-title { color: #fffdf5; padding: clamp(23px,3.5vw,52px) 0 21px; }
+.import-page .page-title h2 { margin: 0; font-size: clamp(30px,3.2vw,48px); line-height: 1.2; letter-spacing: -.035em; }
+.import-page .page-title p { margin: 8px 0 0; font-size: 15px; text-shadow: 0 1px 5px #0009; }
+.import-page .dataset-status { color: #f1f7e8; background: #1a2821d9; padding: 8px 13px; border: 1px solid #ffffff40; border-radius: 16px; }
+.import-page .import-layout { grid-template-columns: minmax(260px,.8fr) minmax(0,1.25fr); }
+.import-page .import-panel { background: var(--glass); backdrop-filter: blur(12px); border: 1px solid #ffffff85; border-radius: 20px; box-shadow: var(--lift); }
+.import-page .review-panel { background: #fafbf3f7; }
+.import-page .file-pick { min-height: 52px; border-radius: 12px; border-color: #8da396; background: #f8faf1; gap: 14px; }
+.file-pick:focus-within,.file-pick:hover { background: #fff; }
+.file-pick span:first-child { min-width: 0; }
+.import-page .file-action,.import-page .primary { background: #245942; color: #fff; border-radius: 9px; border: 0; }
+.import-page .file-action { font-weight: 650; }
+.import-page .row-count { color: #385a43; border-radius: 30px; background: #e6eddf; padding: 3px 10px; font-variant-numeric: tabular-nums; }
+.import-page .preview-section { margin: 16px 0 20px; }
+.import-page .preview-table { margin: 0; border: 1px solid #cad7c9; border-radius: 10px; max-height: 208px; background: #fff; }
+.import-page .preview-table table { border-collapse: separate; border-spacing: 0; }
+.import-page .preview-table :is(td,th) { text-align: right; padding: 7px 11px; }
+.import-page .preview-table th { position: sticky; top: 0; z-index: 1; background: #eaf0e7; color: #254230; }
+.import-page .preview-table :is(td,th):first-child { text-align: left; position: sticky; left: 0; background: #f3f6ef; box-shadow: inset -1px 0 #d8e1d3; }
+.import-page .preview-table th:first-child { z-index: 2; background: #e4ecdf; }
+.import-page .preview-table tr:nth-child(even) td:not(:first-child) { background: #f7f9f5; }
+.import-page .preview-reading { font-size: 13px; line-height: 1.65; color: #385444; margin: 6px 0 9px; overflow-wrap: anywhere; }
+.import-page .database-tools,.import-page .project-credits { background: #19251fe0; color: #eef3e7; border: 1px solid #ffffff37; border-radius: 15px; padding: 13px 16px; }
+.import-page .project-credits { white-space: normal; flex-wrap: wrap; }
+.import-page .project-credits :is(span,strong),.import-page .database-tools p { color: inherit; white-space: normal; }
+.import-page .database-tools button { background: #fff6ed; }
+.import-page .save-dataset button { min-height: 42px; }
+@media(max-width:920px) {
+  .import-page .import-layout { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .import-page .import-panel { padding: 16px; }
+  .import-page .page-title p { font-size: 14px; }
+  .import-page .file-field { margin-bottom: 18px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .import-page :is(.file-pick,.file-action,button) { transition: background-color .16s,box-shadow .16s; }
+}
+@media(prefers-reduced-transparency:reduce) {
+  .import-page .import-panel { background: #f5f7ee; backdrop-filter: none; }
+}

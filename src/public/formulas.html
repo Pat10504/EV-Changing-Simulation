@@ -5,25 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>สูตรคำนวณ | ระบบจำลองการจัดการพลังงาน EV</title>
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/workspace.css">
 </head>
-<body>
+<body class="workspace">
+  <nav class="app-rail" aria-label="เมนูหลัก">
+    <a class="rail-brand" href="/dashboard" aria-label="หน้าหลัก"><img src="/assets/spu-logo.svg" alt="SPU"></a>
+    <a href="/dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-6 4 3 7-9 M3 4v16h18"/></svg><span>จำลองโหลด</span></a>
+    <a href="/upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v5h16v-5 M12 15V3m-5 5 5-5 5 5"/></svg><span>นำเข้าข้อมูล</span></a>
+    <a href="/formulas" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h13l-8 8 8 8H5"/></svg><span>สูตรคำนวณ</span></a>
+    <form method="post" action="/logout"><button type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v16h5 M9 12h12m-5-5 5 5-5 5"/></svg><span>ออกจากระบบ</span></button></form>
+  </nav>
   <main class="shell">
     <header class="topbar project-header">
       <a class="brand project-brand" href="/dashboard">
-        <span class="logo-frame">
-          <img class="university-logo" src="/assets/spu-logo.svg" alt="โลโก้มหาวิทยาลัยศรีปทุม">
-        </span>
         <span class="brand-copy">
           <span class="project-kicker">Engineering Calculation Center</span>
           <h1>ศูนย์อธิบายสูตรคำนวณโหลดหม้อแปลง</h1>
           <p>อธิบายว่า parameter ในหน้า Dashboard ถูกนำไปคำนวณ Base load, EV load, Total load, Overload และการปรับลดกำลังชาร์จอย่างไรตามหลัก P-Q-S</p>
         </span>
       </a>
-      <nav class="nav">
-        <a href="/dashboard">Dashboard</a>
-        <a href="/upload">อัปโหลด CSV</a>
-        <a class="active" href="/formulas">สูตรคำนวณ</a>
-      </nav>
     </header>
 
     <section class="formula-hero panel">
@@ -161,7 +161,7 @@ reduction_percent = 100 - remaining_percent</code></pre>
       <p class="example-note">เปอร์เซ็นต์ที่ลดสุดท้าย: ตู้ 50 kW ลด 76% เหลือ 24%; ตู้ 150 kW ลดประมาณ 83.70% เหลือ 16.30% จึงไม่เท่ากันหลังใช้ข้อจำกัดขั้นต่ำ</p>
       <p class="example-note"><strong>กรณีที่ลดต่อไม่ได้ เช่น 20:55:</strong> งบเหลือ 954 kW แต่ active 111 ตู้ต้องการขั้นต่ำ 111 × 12 = 1,332 kW ระบบคง 12 kW/ตู้และแสดงว่ายังเกิน 378 kW หรือ 420 kVA ไม่แสดงว่าควบคุมสำเร็จ</p>
     </section>
-    <section class="panel worked-example"><h2>ขอบเขตของแบบจำลอง</h2><p class="example-note">ขั้นต่ำ 12 kW เป็นกติกาการทดลอง ไม่ใช่ขั้นต่ำสากลของรถทุกคัน โมเดลใช้ PF ร่วมและยังไม่คิดการสูญเสีย (η = 1) จึงยังไม่ได้แยกกำลัง AC ขาเข้ากับ DC ขาออก ไม่มี SOC และยังไม่เชื่อมผลไป MATLAB ถ้าใช้ตู้พิกัดต่ำกว่า 12 kW จะจำกัดตามพิกัดและแจ้งว่าตู้กลุ่มนั้นรองรับขั้นต่ำนี้ไม่ได้</p></section>
+    <section class="panel worked-example"><h2>ขอบเขตของแบบจำลอง</h2><p class="example-note">ขั้นต่ำ 12 kW เป็นกติกาการทดลอง ไม่ใช่ขั้นต่ำสากลของรถทุกคัน โมเดลใช้ PF ร่วมและยังไม่คิดการสูญเสีย (η = 1) จึงยังไม่ได้แยกกำลัง AC ขาเข้ากับ DC ขาออก โหมด MATLAB นำกำลังที่จัดสรรให้ตู้ตัวแทน 50 kW ไปกำหนดกระแสอ้างอิงและเปรียบเทียบกับผลวัดฝั่งแบตเตอรี่ ถ้าใช้ตู้พิกัดต่ำกว่า 12 kW จะจำกัดตามพิกัดและแจ้งว่าตู้กลุ่มนั้นรองรับขั้นต่ำนี้ไม่ได้</p></section>
 
     <section class="formula-grid">
       <article class="panel formula-card">

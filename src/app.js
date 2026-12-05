@@ -25,6 +25,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(loginMiddleware(io));
 app.use(express.static(paths.publicDir));
 app.get('/vendor/chart.umd.js', (_req, res) => res.sendFile(paths.chartBundle));
+app.get('/vendor/csv-parse.js', (_req, res) => res.sendFile(paths.csvParser));
 
 app.use(pageRouter);
 app.use('/api', apiRouter);

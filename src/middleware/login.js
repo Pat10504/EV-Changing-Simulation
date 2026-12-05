@@ -8,8 +8,8 @@ const template = readFileSync(new URL('../views/login.html', import.meta.url), '
 const lifetime = 8 * 60 * 60 * 1000
 const cookieName = 'ev_lab_session'
 const sessions = new Map()
-const pages = new Set(['/', '/dashboard', '/upload', '/thermal', '/formulas', '/circuit', '/circuit/automatic',
-  '/dashboard.html', '/upload.html', '/thermal.html', '/formulas.html', '/circuit.html', '/circuit-automatic.html'])
+const pages = new Set(['/', '/dashboard', '/upload', '/formulas', '/circuit', '/circuit/automatic',
+  '/dashboard.html', '/upload.html', '/formulas.html', '/circuit.html', '/circuit-automatic.html'])
 
 function destination(value) {
   if (typeof value === 'string' && pages.has(value.split('?')[0]) && !/[\\\s#]/.test(value)) return value
@@ -62,6 +62,7 @@ export function loginMiddleware(io) {
     next()
   })
   router.get('/assets/spu-logo.svg', (_req, res) => res.sendFile(paths.publicFile('assets/spu-logo.svg')))
+  router.get('/assets/login-charger.jpg', (_req, res) => res.sendFile(paths.publicFile('assets/login-charger.jpg')))
   router.get('/css/login.css', (_req, res) => res.sendFile(paths.publicFile('css/login.css')))
   router.get('/login', (req, res) => {
     if (currentSession(req)) return res.redirect(destination(req.query.next))

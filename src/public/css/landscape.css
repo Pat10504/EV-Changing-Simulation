@@ -1,0 +1,62 @@
+/* Landscape stays still while the simulation console scrolls over it. */
+body.landscape-app {
+  --ink: #203328;
+  --muted: #42594c;
+  --glass: linear-gradient(130deg, rgb(250 252 238 / .87), rgb(226 236 216 / .78));
+  --edge: inset 0 1px 0 #ffffff4f;
+  --lift: 0 12px 28px -18px #050c0ab3;
+  padding-inline-start: 0;
+  background: #23352f;
+  color: var(--ink);
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+.landscape-app::before {
+  content: ""; position: fixed; z-index: -1; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, #101d2e73 0%, #0b181c19 42%, #10181055 75%, #101a14b3 100%),
+              url("/assets/dashboard-highlands.jpg") center 46% / cover no-repeat, #304333;
+}
+.landscape-app .shell {
+  grid-row: 1; min-height: 0; margin: 0; width: 100%; overflow: auto;
+  padding: 18px max(3.5%, calc((100% - 1460px) / 2)) 20px;
+}
+.landscape-app .app-rail {
+  position: relative; inset: auto; grid-row: 2; justify-self: center; margin: 4px 0 calc(8px + env(safe-area-inset-bottom));
+  width: max-content; max-width: calc(100% - 16px); display: flex; flex-direction: row; align-items: center;
+  gap: 3px; padding: 5px; border: 1px solid #ffffff57; border-radius: 28px;
+  background: rgb(24 31 29 / .84); color: #f1f4e9;
+  -webkit-backdrop-filter: blur(15px); backdrop-filter: blur(15px);
+  box-shadow: inset 0 1px 0 #ffffff21, 0 5px 24px #0004;
+}
+.landscape-app .app-rail>a,.landscape-app .app-rail button {
+  flex-direction: row; gap: 6px; min-height: 42px; padding: 8px 14px; border-radius: 22px; font-size: 12px;
+}
+.landscape-app .app-rail form { margin: 0; }
+.landscape-app .app-rail a[aria-current] { color: #172b22; background: #eef3df; }
+.landscape-app .app-rail svg { width: 17px; height: 17px; }
+.landscape-app .project-header { color: #fffdf6; text-shadow: 0 1px 7px #030b0d88; }
+.landscape-app .project-header {
+  background: none; clip-path: none; box-shadow: none; border: 0; gap: 10px;
+  flex-flow: row wrap; align-items: center; padding: 0; margin: 0; min-height: 40px;
+}
+.project-header .brand-mark { width: 44px; height: 39px; object-fit: contain; padding: 4px; border-radius: 12px; background: #f8f8ed; }
+.landscape-app .project-header :is(h1,.project-kicker) { color: inherit; }
+.landscape-app .project-header h1 { font-size: clamp(13px,1.15vw,17px); }
+.landscape-app .project-header .project-kicker { font-weight: 500; }
+
+@media(max-width:780px) {
+  .landscape-app .shell { padding: 12px 11px 18px; }
+  .landscape-app .app-rail>a,.landscape-app .app-rail button { flex-direction: column; min-width: 0; gap: 2px; font-size: 11px; white-space: nowrap; padding: 6px 9px; }
+}
+@media(max-width:450px) {
+  .landscape-app .project-header .brand-mark { width: 31px; height: 31px; }
+}
+@media (prefers-reduced-transparency:reduce) {
+  .landscape-app .app-rail { background: #203e37; backdrop-filter: none; }
+}
+.landscape-app :is(button, summary, a, input, select, [tabindex]) { scroll-margin-block: 18px 100px; }
+.landscape-app .app-rail a:focus-visible,.landscape-app .app-rail button:focus-visible { outline-color: #c9efbe; }

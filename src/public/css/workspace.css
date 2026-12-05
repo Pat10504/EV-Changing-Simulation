@@ -1,0 +1,131 @@
+/* Shared frame for the simulation console and dataset import. */
+.workspace {
+  --bg: #f3f6f8;
+  --text: #182e39;
+  --muted: #516676;
+  --line: #d4e0e4;
+  --accent: #086b61;
+  --panel-soft: #f1f6f7;
+  --shadow: 0 2px 5px rgba(22, 51, 64, .035);
+  font-variant-numeric: tabular-nums;
+}
+.workspace [hidden], .workspace:not([data-mode="matlab"]) .matlab-only { display: none !important; }
+.workspace .shell { width: min(1440px, calc(100% - 48px)); padding: 0 0 32px; }
+.workspace .project-header {
+  display: flex; align-items: center; justify-content: space-between; flex-direction: row;
+  gap: 16px; min-height: 68px; padding: 10px 0; margin: 0; background: white;
+  border-bottom: 1px solid var(--line); box-shadow: 0 0 0 100vmax white;
+  clip-path: inset(0 -100vmax);
+}
+.workspace .project-brand { gap: 12px; align-items: center; width: auto; }
+.workspace .project-header .logo-frame { width: 48px; height: 42px; border: 0; box-shadow: none; }
+.workspace .project-header .university-logo { width: 46px; filter: none; }
+.workspace .project-kicker { font-size: 11px; font-weight: 600; color: var(--muted); }
+.workspace .brand-copy { gap: 0; }
+.workspace .project-header h1 { font-size: clamp(15px, 1.5vw, 20px); line-height: 1.5; margin: 0; }
+.workspace .nav { flex-wrap: wrap; gap: 3px; }
+.workspace .nav a, .workspace .nav .logout { font-size: 13px; padding: 8px 12px; border: 1px solid transparent; background: transparent; color: var(--muted); }
+.workspace .nav a.active { color: #075951; background: #e2f1ed; font-weight: 700; }
+.workspace .nav .logout { margin-left: 6px; border-color: var(--line); }
+.workspace .nav a:hover, .workspace .nav .logout:hover { background: #eef5f5; color: #084e48; transform: none; }
+.workspace :is(a, button, input, select, summary):focus-visible, .file-pick:focus-within {
+  outline: 3px solid #2d8dba; outline-offset: 2px;
+}
+.page-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; padding: 23px 0 14px; }
+.workspace .page-title h2 { margin: 0; font-size: clamp(21px, 2vw, 29px); line-height: 1.4; letter-spacing: -.025em; }
+.section-links { display: flex; flex-wrap: wrap; gap: 16px; }
+.section-links a, .file-heading a, .result-link { color: var(--accent); font-weight: 650; font-size: 13px; }
+.section-links a:hover, .file-heading a:hover, .result-link:hover { text-decoration: underline; }
+.workspace section[id] { scroll-margin-top: 16px; }
+.workspace .simulation-toolbar { margin-bottom: 18px; }
+.workspace .simulation-toolbar .time-navigation { border: 0; border-top: 1px solid var(--line); border-radius: 0; margin: 0; padding: 9px 20px; background: #f7fafa; }
+.workspace .console-transport button { flex-direction: row; min-height: 40px; gap: 7px; padding: 7px 13px; }
+.workspace .console-transport .run-controls { margin: 0; }
+.workspace .console-heading { background: #203b47; }
+.workspace .day-inspector { background: #203e49; }
+.workspace .day-inspector button { background: #305661; }
+.workspace .chart-panel, .workspace .charger-panel, .workspace .matlab-results, .workspace .matlab-results .panel { min-width: 0; }
+.workspace .circuit-launch { margin-bottom: 0; }
+.workspace .project-credits { margin-top: 24px; }
+
+/* Dataset import: source files, local previews and one commit action. */
+.dataset-status { color: var(--muted); font-size: 13px; }
+.import-layout { display: grid; grid-template-columns: minmax(270px, 0.85fr) minmax(0, 1.35fr); align-items: start; gap: 18px; }
+.import-panel { min-width: 0; border-radius: 12px; padding: clamp(18px, 2vw, 30px); }
+.import-panel h2 { margin: 0 0 8px; font-size: 20px; }
+.import-panel .intro, .file-field p, .import-details p, .save-dataset p, .database-tools p { font-size: 14px; line-height: 1.65; color: var(--muted); }
+.import-panel .intro { margin: 0 0 22px; }
+.file-field { margin-bottom: 24px; }
+.file-heading { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; }
+.file-heading label, .file-heading h3 { font-size: 15px; font-weight: 700; margin: 0; }
+.file-field p { margin: 3px 0 8px; }
+.file-pick { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border-radius: 8px; border: 1px dashed #9cb4ba; background: #f5faf9; }
+.file-pick:hover { border-color: var(--accent); }
+.file-pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.file-pick span:first-child { overflow-wrap: anywhere; color: var(--muted); font-size: 14px; }
+.file-action { flex: none; padding: 5px 9px; color: #0c6158; background: white; border: 1px solid #c4d7d4; border-radius: 5px; font-size: 13px; }
+.import-details { border-top: 1px solid var(--line); padding: 13px 0 0; margin-top: 13px; font-size: 14px; }
+.import-details summary, .database-tools summary { cursor: pointer; }
+.import-settings { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.import-settings label { font-size: 13px; }
+.import-details code { overflow-wrap: anywhere; }
+.preview-section { margin: 21px 0; }
+.preview-section .file-heading { margin-bottom: 8px; }
+.row-count { font-size: 12px; color: var(--muted); }
+.preview-empty { padding: 22px 10px; text-align: center; color: var(--muted); font-size: 13px; }
+.preview-table { max-height: 250px; }
+.preview-table table { min-width: 100%; font-variant-numeric: tabular-nums; }
+.preview-table :is(td,th) { padding: 7px 12px; white-space: nowrap; }
+.save-dataset { border-top: 1px solid var(--line); padding-top: 12px; }
+.save-dataset p { margin: 0 0 10px; }
+.save-dataset .message { margin: 12px 0 0; }
+.save-dataset .message.error { color: #9b251e; }
+.save-dataset .message.ok { color: #185744; }
+.result-link { margin-inline-start: 12px; }
+.database-tools { margin: 20px 0; color: var(--muted); font-size: 13px; }
+.database-tools button { color: #9b251e; border-color: #dfbdba; }
+@media (max-width: 900px) {
+  .workspace .project-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .workspace .shell { width: calc(100% - 28px); }
+}
+@media (max-width: 730px) {
+  .import-layout { grid-template-columns: minmax(0, 1fr); }
+  .workspace .simulation-toolbar .time-navigation { padding: 12px; }
+}
+@media (max-width: 600px) {
+  .workspace .shell { width: calc(100% - 20px); }
+  .workspace .nav a, .workspace .nav .logout { padding: 7px 8px; font-size: 12px; }
+  .workspace .page-title { padding: 16px 0 10px; }
+  .workspace .console-heading .mode-switch a { padding: 7px 9px; font-size: 13px; }
+  .workspace .console-transport button { padding: 7px 9px; }
+  .workspace .simulation-toolbar { padding: 0; }
+  .workspace .matlab-results { padding: 12px; }
+}
+
+/* Application navigation remains available while inspecting long result tables. */
+body.workspace { padding-inline-start:88px; }
+.workspace .app-rail { position:fixed; z-index:10; inset:0 auto 0 0; width:88px; padding:10px 7px; display:flex; flex-direction:column; align-items:stretch; gap:8px; background:#18343e; color:#d3e3e7; }
+.app-rail>a,.app-rail button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; border:0; border-radius:9px; padding:10px 2px; min-height:58px; font-size:11px; font-weight:550; background:transparent; color:inherit; }
+.app-rail svg { width:20px; height:20px; }
+.app-rail a[aria-current] { background:#d5f3e6; color:#144b40; }
+.app-rail>a:hover,.app-rail button:hover { background:#2c505b; color:white; transform:none; }
+.app-rail .rail-brand { background:#fff; min-height:42px; width:56px; align-self:center; margin-bottom:10px; padding:6px; }
+.app-rail .rail-brand img { width:40px; }
+.app-rail form { margin-top:auto; }
+.app-rail button { width:100%; }
+.workspace .project-header { min-height:58px; }
+@media(max-width:780px) {
+  body.workspace { padding-inline-start:0; }
+  .workspace .app-rail { position:sticky; top:0; inset-inline:auto; width:auto; flex-direction:row; align-items:center; padding:4px 8px; gap:4px; }
+  .app-rail>a,.app-rail button { flex-direction:row; min-height:37px; padding:6px 8px; gap:4px; }
+  .app-rail .rail-brand { min-height:32px; width:36px; margin:0 2px 0 0; }
+  .app-rail .rail-brand img { width:28px; }
+  .app-rail svg { width:16px; height:16px; }
+  .app-rail form { margin:0 0 0 auto; }
+  .workspace section[id] { scroll-margin-top:55px; }
+}
+@media(max-width:460px) {
+  .app-rail>a:not(.rail-brand),.app-rail button { flex-direction:column; gap:1px; font-size:10px; }
+  .workspace .app-rail { gap:6px; }
+}
+.preview-table th small { display:block; margin-top:2px; color:var(--muted); font-size:11px; font-weight:400; }

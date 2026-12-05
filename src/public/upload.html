@@ -2,100 +2,84 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>อัปโหลด CSV | ระบบจำลองการจัดการพลังงาน EV</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>นำเข้าข้อมูล | ระบบจำลองการจัดการพลังงาน EV</title>
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/workspace.css">
+  <link rel="stylesheet" href="/css/landscape.css">
+  <link rel="stylesheet" href="/css/import.css">
+  <link rel="stylesheet" href="/css/choices.css">
 </head>
-<body>
+<body class="landscape-app workspace import-page">
+  <nav class="app-rail" aria-label="เมนูหลัก">
+    <a href="/dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-6 4 3 7-9 M3 4v16h18"/></svg><span>จำลองโหลด</span></a>
+    <a href="/upload" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v5h16v-5 M12 15V3m-5 5 5-5 5 5"/></svg><span>นำเข้าข้อมูล</span></a>
+    <a href="/formulas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h13l-8 8 8 8H5"/></svg><span>สูตรคำนวณ</span></a>
+    <form method="post" action="/logout"><button type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v16h5 M9 12h12m-5-5 5 5-5 5"/></svg><span>ออกจากระบบ</span></button></form>
+  </nav>
   <main class="shell">
     <header class="topbar project-header">
       <a class="brand project-brand" href="/dashboard">
-        <span class="logo-frame">
-          <img class="university-logo" src="/assets/spu-logo.svg" alt="โลโก้มหาวิทยาลัยศรีปทุม">
-        </span>
-        <span class="brand-copy">
+        <img class="brand-mark" src="/assets/spu-logo.svg" alt="SPU"><span class="brand-copy">
           <span class="project-kicker">โครงงานวิศวกรรมไฟฟ้า | มหาวิทยาลัยศรีปทุม</span>
           <h1>ระบบจำลองการจัดการพลังงานสำหรับสถานีชาร์จ EV</h1>
-          <p>อัปโหลดชุดข้อมูล CSV เพื่อจำลองโหลดตามเวลาและการปรับลดกำลังชาร์จ</p>
         </span>
       </a>
-      <nav class="nav">
-        <a href="/dashboard">Dashboard</a>
-        <a class="active" href="/upload">อัปโหลด CSV</a>
-        <a href="/formulas">สูตรคำนวณ</a>
-      </nav>
     </header>
 
+    <div class="page-title"><div><h2>นำเข้าข้อมูลการจำลอง</h2><p>จับคู่ทะเบียนตู้ที่ติดตั้งกับจำนวนตู้ที่กำลังชาร์จในแต่ละเวลา</p></div><span id="datasetStatus" class="dataset-status" role="status">กำลังอ่านชุดข้อมูลที่ใช้อยู่…</span></div>
+    <form id="uploadForm">
+      <div class="import-layout">
+        <section class="panel import-panel">
+          <h2>เลือกไฟล์ CSV</h2>
+          <p class="intro">ถ้าใช้ Excel ให้บันทึกแต่ละตารางเป็น <strong>CSV UTF-8 (Comma delimited)</strong> แล้วเลือกทั้งสองไฟล์</p>
+          <div class="file-field">
+            <div class="file-heading"><label for="chargersFile">ทะเบียนตู้ชาร์จ</label><a href="/templates/chargers.csv" download>ดาวน์โหลดตัวอย่าง ↓</a></div>
+            <p>หนึ่งแถวแทนหนึ่งพิกัดตู้ ระบุจำนวนตู้ขนาดนั้นที่ติดตั้งรวมทุกสถานี</p>
+            <label class="file-pick" for="chargersFile"><span id="chargersFileName">ยังไม่ได้เลือกไฟล์</span><span class="file-action">เลือก CSV</span><input id="chargersFile" name="chargers" type="file" accept=".csv,text/csv" required></label>
+          </div>
+          <div class="file-field">
+            <div class="file-heading"><label for="loadPatternFile">โหลดตามเวลา</label><a href="/templates/load_pattern.csv" download>ดาวน์โหลดตัวอย่าง ↓</a></div>
+            <p>หนึ่งแถวแทนหนึ่งเวลา ระบุโหลดพื้นฐานของพื้นที่เป็น % ของพิกัดหม้อแปลง และจำนวนตู้ที่มีรถชาร์จแยกตามขนาด</p>
+            <label class="file-pick" for="loadPatternFile"><span id="loadPatternFileName">ยังไม่ได้เลือกไฟล์</span><span class="file-action">เลือก CSV</span><input id="loadPatternFile" name="loadPattern" type="file" accept=".csv,text/csv" required></label>
+          </div>
+          <details class="import-details"><summary>รูปแบบคอลัมน์</summary>
+            <p>ทะเบียนตู้ใช้ <code>charger_kW</code> และ <code>total_units</code> ส่วนโหลดใช้ <code>time</code> (HH:MM), <code>base_load_percent</code> และคอลัมน์จำนวนตู้ เช่น <code>active_50kW</code> ขนาดและจำนวนที่ใช้งานต้องสอดคล้องกับทะเบียนตู้</p>
+          </details>
+          <details class="import-details"><summary>ค่าเริ่มต้นของ Dashboard ในเบราว์เซอร์นี้</summary>
+            <div class="import-settings">
+              <div class="field"><label for="transformerMva">พิกัดหม้อแปลง (MVA)</label><input id="transformerMva" type="number" required min="1" step="1" value="50"></div>
+              <div class="field"><label for="limitPercent">ขีดจำกัดโหลด (% ของพิกัดหม้อแปลง)</label><input id="limitPercent" type="number" required min="1" max="100" step="1" value="80"></div>
+            </div>
+          </details>
+        </section>
+        <section class="panel import-panel review-panel">
+          <h2>ตรวจชุดข้อมูลที่เลือก</h2>
+          <section class="preview-section">
+            <div class="file-heading"><h3>ทะเบียนตู้ชาร์จ</h3><span class="row-count" id="chargersPreviewCount">รอไฟล์</span></div>
+            <p id="chargersReading" class="preview-reading" hidden></p>
+            <div id="chargersPreview" class="table-wrap preview-table" role="region" aria-label="ตัวอย่างตารางทะเบียนตู้ชาร์จ" tabindex="0"><p class="preview-empty">เลือกไฟล์ทะเบียนตู้ชาร์จเพื่อดูข้อมูล</p></div>
+          </section>
+          <section class="preview-section">
+            <div class="file-heading"><h3>โหลดตามเวลา</h3><span class="row-count" id="loadPreviewCount">รอไฟล์</span></div>
+            <p id="loadReading" class="preview-reading" hidden></p>
+            <div id="loadPreview" class="table-wrap preview-table" role="region" aria-label="ตัวอย่างตารางโหลดตามเวลา" tabindex="0"><p class="preview-empty">เลือกไฟล์โหลดตามเวลาเพื่อดูข้อมูล</p></div>
+          </section>
+          <div class="save-dataset">
+            <p>เมื่อกดบันทึก ระบบจะตรวจสอบทั้งสองไฟล์ แล้วใช้ชุดนี้แทนทะเบียนตู้และโหลดเดิมบน Dashboard</p>
+            <button id="saveButton" class="primary" type="submit" disabled>บันทึกชุดข้อมูล</button>
+            <a id="openDashboard" class="result-link" href="/dashboard" hidden>ไปที่ Dashboard →</a>
+            <p id="uploadMessage" class="message" role="status">รอไฟล์ทะเบียนตู้และโหลดตามเวลา</p>
+          </div>
+        </section>
+      </div>
+    </form>
+    <details class="database-tools"><summary>จัดการข้อมูลที่บันทึกไว้</summary><p>ลบทะเบียนตู้และโหลดทุกช่วงเวลาออกจากฐานข้อมูล</p><button id="clearButton" type="button">ล้างชุดข้อมูลในฐานข้อมูล</button></details>
     <section class="project-credits">
       <span><strong>นักศึกษา</strong> นายพัฏ เครือดำรงค์ 66028195 <span class="dot-separator"></span> นายสาคเรศ ลิมปิจักร์ 66036675 <span class="dot-separator"></span> นายปภาวิชญ์ ดีล้น 66072828</span>
       <span><strong>อาจารย์ที่ปรึกษา</strong> ผู้ช่วยศาสตราจารย์ เอกชัย ดีศิริ</span>
     </section>
-
-    <section class="grid upload-grid">
-      <div class="panel">
-        <h2>อัปโหลดชุดข้อมูล</h2>
-        <div class="template-actions">
-          <a class="template-link" href="/templates/chargers.csv" download>Template chargers.csv</a>
-          <a class="template-link" href="/templates/load_pattern.csv" download>Template load_pattern.csv</a>
-        </div>
-        <div class="csv-rules">
-          <h3>กติกา CSV แบบ Dynamic</h3>
-          <p>เพิ่มหรือเปลี่ยนขนาดตู้ได้จาก `chargers.csv` แล้วใช้ column `active_[ขนาด]kW` ให้ตรงกันใน `load_pattern.csv`</p>
-          <ul>
-            <li>`charger_kW` และเลขใน `active_[ขนาด]kW` ต้องตรงกัน เช่น `120` กับ `active_120kW`</li>
-            <li>`active_*` ทุกแถวต้องไม่เกิน `total_units` ของขนาดตู้นั้น</li>
-            <li>ชื่อไฟล์ในเครื่องเปลี่ยนได้ แต่ field upload และ header CSV ต้องตรงรูปแบบนี้</li>
-          </ul>
-        </div>
-        <form id="uploadForm" class="uploader">
-          <div class="field">
-            <label for="transformerMva">พิกัดหม้อแปลง (MVA)</label>
-            <input id="transformerMva" name="transformerMva" type="number" min="1" step="1" value="50">
-          </div>
-          <div class="field">
-            <label for="limitPercent">ขีดจำกัดโหลด (%)</label>
-            <input id="limitPercent" name="limitPercent" type="number" min="1" max="100" step="1" value="80">
-          </div>
-
-          <label class="drop" for="chargersFile">
-            <span class="drop-title">chargers.csv</span>
-            <span class="drop-subtitle" id="chargersFileName">เลือกไฟล์ทะเบียนตู้ชาร์จ</span>
-            <span class="file-button">เลือกไฟล์</span>
-            <input id="chargersFile" name="chargers" type="file" accept=".csv" required>
-          </label>
-
-          <label class="drop" for="loadPatternFile">
-            <span class="drop-title">load_pattern.csv</span>
-            <span class="drop-subtitle" id="loadPatternFileName">เลือกไฟล์โหลด 24 ชั่วโมง</span>
-            <span class="file-button">เลือกไฟล์</span>
-            <input id="loadPatternFile" name="loadPattern" type="file" accept=".csv" required>
-          </label>
-
-          <button class="primary" type="submit">ยืนยันและบันทึก</button>
-          <button id="clearButton" type="button">ล้างข้อมูลใน Database</button>
-        </form>
-        <div id="uploadMessage" class="message">เลือกไฟล์ CSV ทั้ง 2 ไฟล์เพื่อดูตัวอย่างก่อนบันทึก</div>
-      </div>
-
-      <div class="grid">
-        <section class="panel flat preview-panel">
-          <div class="section-heading">
-            <h3>ตัวอย่างข้อมูล chargers.csv</h3>
-            <span id="chargersPreviewCount" class="small">ยังไม่ได้เลือกไฟล์</span>
-          </div>
-          <div id="chargersPreview" class="table-wrap preview-table"></div>
-        </section>
-        <section class="panel flat preview-panel large-preview">
-          <div class="section-heading">
-            <h3>ตัวอย่างข้อมูล load_pattern.csv</h3>
-            <span id="loadPreviewCount" class="small">ยังไม่ได้เลือกไฟล์</span>
-          </div>
-          <div id="loadPreview" class="table-wrap preview-table tall"></div>
-        </section>
-      </div>
-    </section>
   </main>
-
-  <script src="/js/upload.js"></script>
+  <script type="module" src="/js/upload.js"></script>
 </body>
 </html>

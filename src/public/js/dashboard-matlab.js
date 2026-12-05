@@ -5,8 +5,7 @@ dayView.load()
 function setupMatlabPlayback() {
   const el = ui
   const query = new URLSearchParams(window.location.search)
-  const storageKey = 'dashboardMatlabBatch'
-  let batchId = query.get('batch') || (query.has('new') ? null : localStorage.getItem(storageKey))
+  let batchId = query.get('batch')
   let batch = null, busy = false, loading = false, reload = false, selectedFrame = ''
   let comparison = null, signature = '', detailCharts = [], detailRequest = 0
   const number = value => value == null ? '—' : Number(value).toLocaleString('en-US',{maximumFractionDigits:2})
@@ -19,10 +18,23 @@ function setupMatlabPlayback() {
   }
   const post = body => ({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
   function chart(canvas, data, xOptions = {}) {
-    return new Chart(canvas,{type:'line',data,options:{responsive:true,maintainAspectRatio:false,animation:false,
-      interaction:{mode:'index',intersect:false},elements:{line:{borderWidth:2,tension:0},point:{radius:3}},
-      scales:{x:{title:{display:true,text:'เวลาโหลด'},...xOptions},y:{title:{display:true,text:'kW'}}},
-      plugins:{legend:{position:'bottom'}}}})
+    return new Chart(canvas, {
+      type: 'line', data,
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        animation: reducedMotion ? false : { duration: 200, easing: 'easeOutQuart' },
+        color: '#405d51', interaction: { mode: 'index', intersect: false },
+        elements: { line: { borderWidth: 2.5, tension: 0 }, point: { radius: 3, hoverRadius: 5 } },
+        scales: {
+          x: { grid: { display: false }, ticks: { maxRotation: 0, maxTicksLimit: 7 }, title: { display: true, text: 'เวลาโหลด' }, ...xOptions },
+          y: { grid: { color: '#dbe6de' }, title: { display: true, text: 'kW' } },
+        },
+        plugins: {
+          legend: { position: 'bottom', labels: { boxWidth: 18, boxHeight: 4, padding: 13 } },
+          tooltip: { backgroundColor: '#163a31', cornerRadius: 10, padding: 10 },
+        },
+      },
+    })
   }
   let owner = null, queueKnown = false, queueVersion = 0
   async function refreshQueue() {
@@ -52,11 +64,11 @@ function setupMatlabPlayback() {
     el.engineText.textContent = describeQueue()
     el.viewContext.textContent = batch ? `ชุดที่เปิด ${batch.rows[0].time}–${batch.rows.at(-1).time} · ${batch.id.slice(0,8)}` : 'ตั้งค่าชุดทดลองใหม่'
     el.transportHint.textContent = otherOwner && queueKnown ? 'เปิดชุดที่ใช้ MATLAB เพื่อพักหรือหยุดชุดนั้น' :
-      state === 'pausing' ? 'รอผลแถวนี้แล้วพัก กดเล่นต่อได้' :
+      state === 'pausing' ? 'รอผลแถวนี้แล้วพัก กดจำลองต่อได้' :
       state === 'stopping' ? 'รอผลแถวนี้แล้วหยุด แถวที่ยังไม่เริ่มจะถูกยกเลิก' :
-      state === 'paused' ? 'กดเล่นต่อเพื่อทำงานที่ค้างไว้' :
+      state === 'paused' ? 'กดจำลองต่อเพื่อทำงานที่ค้างไว้' :
       ['complete','completed_with_errors','stopped'].includes(state) ? 'เปิดกราฟย้อนหลัง หรือกดชุดใหม่เพื่อเลือกเวลาอีกครั้ง' :
-      state === 'running' ? 'พักและหยุดมีผลหลังเก็บผลของแถวปัจจุบัน' : 'เลือกเวลาแล้วกดเล่น ระบบจะรอผล MATLAB ทีละแถว'
+      state === 'running' ? 'พักและหยุดมีผลหลังเก็บผลของแถวปัจจุบัน' : 'เริ่มจำลองเพื่อส่งคำสั่งให้ตู้ 50 kW ทีละช่วงเวลา'
     el.latestGraph.hidden = !batch?.rows.some(row => row.summary)
     el.newBatchButton.hidden = !matlabMode || !batchId
     el.newBatchButton.disabled = busy
@@ -64,7 +76,7 @@ function setupMatlabPlayback() {
     for (const id of ['startTime','endTime','referenceVoltage','initialSoc','duration','transformerMva','limitPercent','powerFactor']) el[id].disabled = locked
     for (const [id,time] of Object.entries(shortcuts)) el[id].disabled = locked || !availableTimes.includes(time)
     el.playButton.disabled = busy || !queueKnown || Boolean(otherOwner) || (batchId ? !['paused','ready'].includes(state) : !availableTimes.length)
-    el.playLabel.textContent = state === 'paused' ? 'เล่นต่อ' : 'เล่น'
+    el.playLabel.textContent = state === 'running' ? 'กำลังจำลอง' : state === 'paused' ? 'จำลองต่อ' : 'เริ่มจำลอง'
     el.playButton.title = state === 'paused' ? 'ทำชุดที่พักไว้ต่อ' : 'เริ่มชุดทดลอง MATLAB'
     el.pauseButton.disabled = busy || state !== 'running'
     el.resetButton.disabled = busy || Boolean(otherOwner) || !['ready','paused','running','pausing'].includes(state)
@@ -79,16 +91,18 @@ function setupMatlabPlayback() {
     if (previous >= el.startTime.value && availableTimes.includes(previous)) el.endTime.value = previous
     else selectEnd()
     if (batch) applySettings(batch)
-    if (!availableTimes.length && !batchId) showMessage('ยังไม่มีข้อมูลโหลด กรุณาตรวจข้อมูลที่หน้าอัปโหลด CSV')
+    if (!availableTimes.length && !batchId) showMessage('ยังไม่มีข้อมูลโหลด กรุณาตรวจข้อมูลที่หน้านำเข้าข้อมูล')
     controls()
   }
   function applySettings(data) {
+    const previousLimit = Number(el.limitPercent.value)
     for (const [id,value] of Object.entries({ transformerMva:data.config.transformer_mva, limitPercent:data.config.limit_percent,
       powerFactor:data.config.power_factor, duration:data.inputs.duration_s, referenceVoltage:data.inputs.reference_voltage_V,
       initialSoc:data.inputs.initial_soc * 100, startTime:data.rows[0].time, endTime:data.rows.at(-1).time })) {
       if (['startTime','endTime'].includes(id) && !Array.from(el[id].options).some(o => o.value === value)) el[id].add(new Option(value,value))
       el[id].value = value
     }
+    if (previousLimit !== Number(el.limitPercent.value)) redrawLoadLimit()
   }
   function render(data) {
     batch = data
@@ -97,7 +111,7 @@ function setupMatlabPlayback() {
     applySettings(data)
     const row = data.rows[data.frame.index]
     const key = data.id + '/' + row.id
-    if (key !== selectedFrame) {
+    if (key !== selectedFrame && data.status !== 'ready') {
       selectedFrame = key
       renderSimulationUpdate(data.frame)
     }
@@ -114,7 +128,6 @@ function setupMatlabPlayback() {
     }
     const complete = data.rows.filter(r => r.summary).length
     el.progressText.textContent = 'ได้ผลวัด ' + complete + ' จาก ' + data.rows.length + ' แถว'
-    if (['complete','stopped','completed_with_errors'].includes(data.status) && localStorage.getItem(storageKey) === data.id) localStorage.removeItem(storageKey)
     el.exportCsv.href = `/api/circuit/batches/${data.id}/export.csv`
     const newSignature = JSON.stringify(data.rows.map(r => [r.id,r.status,r.summary,r.message]))
     if (signature !== newSignature) {
@@ -138,9 +151,10 @@ function setupMatlabPlayback() {
         if (row.status === 'complete') { const button = document.createElement('button'); button.textContent = 'ดูกราฟ'; button.setAttribute('aria-label',`ดูกราฟเวลา ${row.time}`); button.addEventListener('click',()=>showDetail(row.id)); status.append(' ',button) }
         el.rows.append(tr)
       }
-      const chartData = {labels:data.rows.map(r=>r.time),datasets:[
-        {label:'กำลังเป้าหมาย (kW)',data:data.rows.map(r=>r.target_power_kW),borderColor:'#dc8c34',borderDash:[6,4]},
-        {label:'กำลังเฉลี่ยจาก MATLAB (kW)',data:data.rows.map(r=>r.summary?.power_kW ?? null),borderColor:'#157d73',backgroundColor:'#157d73',spanGaps:false},
+      const visited = data.status === 'ready' ? [] : data.rows.slice(0, data.frame.index + 1)
+      const chartData = {labels:visited.map(r=>r.time),datasets:[
+        {label:'กำลังเป้าหมาย (kW)',data:visited.map(r=>r.target_power_kW),borderColor:'#dc8c34',borderDash:[6,4]},
+        {label:'กำลังเฉลี่ยจาก MATLAB (kW)',data:visited.map(r=>r.summary?.power_kW ?? null),borderColor:'#157d73',backgroundColor:'#157d73',spanGaps:false},
       ]}
       if (comparison) { comparison.data = chartData; comparison.update() } else {
         comparison = chart(el.comparisonChart,chartData)
@@ -174,7 +188,7 @@ function setupMatlabPlayback() {
         const c = chart(canvas,{datasets},{type:'linear',title:{display:true,text:'เวลาภายในวงจร (s)'}})
         c.options.scales.y.title.text = unit; c.options.interaction.mode = 'nearest'; c.update(); detailCharts.push(c)
       }
-      el.detail.scrollIntoView({behavior:'smooth',block:'start'})
+      el.detail.scrollIntoView({behavior:reducedMotion ? 'instant' : 'smooth',block:'start'})
     } catch(e) { showMessage(e.message) }
   }
   async function loadHistory() {
@@ -210,16 +224,16 @@ function setupMatlabPlayback() {
     finally { busy = false; controls() }
   }
   async function start() {
-    if (batchId) return action('start')
+    if (batchId) { dayView.setOverview(false); return action('start') }
     if (busy || !validateSettings() || !el.initialSoc.reportValidity() || !el.referenceVoltage.reportValidity()) return
     if (el.endTime.value < el.startTime.value) { showMessage('เลือกเวลาสิ้นสุดตั้งแต่เวลาเริ่มต้นขึ้นไป'); return }
+    dayView.setOverview(false)
     busy = true; controls(); saveSettings()
     try {
       const created = await api('/batches',post({start_time:el.startTime.value,end_time:el.endTime.value,step_minutes:5,
         reference_voltage_V:Number(el.referenceVoltage.value),initial_soc:Number(el.initialSoc.value)/100,
         duration_s:Number(el.duration.value),config:simulationOptions()}))
       batchId = created.id
-      localStorage.setItem(storageKey,batchId)
       window.history.replaceState(null,'','/dashboard?mode=matlab&batch=' + batchId)
       await api('/batches/' + batchId + '/action',post({action:'start'}))
       el.dashboardMessage.hidden = true
@@ -230,17 +244,18 @@ function setupMatlabPlayback() {
   function showMode() {
     el.newBatchButton.hidden = !matlabMode || !batchId
     document.body.dataset.mode = matlabMode ? 'matlab' : 'grid'
+    el.batchContext.hidden = !matlabMode
     el.engineBar.hidden = !matlabMode
-    for (const id of ['speedField','seekButton','manualLaunch','timePicker']) el[id].hidden = matlabMode
-    for (const id of ['matlabSettings','matlabResults']) el[id].hidden = !matlabMode
+    el.circuitSettings.hidden = !matlabMode
+    for (const id of ['speedField','seekButton','manualLaunch']) el[id].hidden = matlabMode
+    for (const id of ['endField','matlabResults']) el[id].hidden = !matlabMode
     for (const [link, active] of [[el.gridModeLink,!matlabMode],[el.matlabModeLink,matlabMode]]) {
       if (active) link.setAttribute('aria-current','page')
       else link.removeAttribute('aria-current')
     }
     if (matlabMode) {
-      el.matlabStartField.append(el.timeLabel, el.startTime)
       el.timeLabel.textContent = 'เริ่มเวลา'
-      el.timeHelp.textContent = 'รันหนึ่งตู้ทุกแถวที่มีรถชาร์จ · แต่ละแถวห่างกัน 5 นาที'
+      el.timeHelp.textContent = 'แต่ละเวลาใช้ผลจัดสรรของตู้ 50 kW หนึ่งตู้ รอผลวงจรก่อนเดินไปเวลาถัดไป'
       el.pauseLabel.textContent = 'พัก'
       el.pauseButton.title = 'พักหลังเก็บผลแถวปัจจุบัน แล้วเล่นต่อได้'
       el.resetLabel.textContent = 'หยุด'
@@ -252,16 +267,13 @@ function setupMatlabPlayback() {
       if (batch) { selectedFrame = ''; render(batch) }
       refresh()
     } else {
-      el.timePicker.prepend(el.timeLabel, el.startTime)
-      el.timeLabel.textContent = 'เลือกเวลา'
-      el.timeHelp.textContent = 'ดูช่วงนี้เพื่อพักการเล่น ณ เวลาที่เลือก'
-      el.pauseLabel.textContent = 'หยุด'
-      el.pauseButton.title = 'หยุดที่แถวนี้ กดเล่นต่อจากแถวถัดไปได้'
+      el.timeLabel.textContent = 'เริ่มที่เวลา'
+      el.timeHelp.textContent = 'หนึ่งช่วงเวลาในตารางโหลดเท่ากับ 5 นาที'
+      el.pauseLabel.textContent = 'พัก'
+      el.pauseButton.title = 'หยุดที่แถวนี้ กดจำลองต่อจากแถวถัดไปได้'
       el.resetLabel.textContent = 'รีเซ็ต'
       el.resetButton.title = 'รีเซ็ตการเล่นและผลบนหน้าจอ'
       el.playButton.title = 'เริ่มหรือเล่นต่อ'
-      el.viewContext.textContent = 'การจัดสรรกำลังชาร์จ'
-      el.transportHint.textContent = 'หยุดเพื่ออ่านผล แล้วกดเล่นต่อจากแถวถัดไป'
       for (const key of Object.keys(STORAGE_KEYS)) {
         el[key].disabled = false
         el[key].value = localStorage.getItem(STORAGE_KEYS[key]) || el[key].defaultValue
