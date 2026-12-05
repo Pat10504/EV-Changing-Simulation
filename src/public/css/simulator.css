@@ -3,15 +3,24 @@
 .project-header .connected::before { background: #c0ea95; }
 .workspace .bench-bar { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 12px 6px 16px; min-height: 136px; }
 .workspace .bench-bar h2 { font-size: clamp(31px,3.7vw,59px); margin: 0 0 11px; line-height: 1.22; color: inherit; letter-spacing: -.035em; font-weight: 540; }
-.load-instrument { text-align: center; position: relative; width: clamp(138px,12vw,174px); flex: none; }
-.load-instrument svg { display: block; width: 100%; height: auto; }
+.load-gauges {
+  justify-self: center; width: min(100%, 310px); display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 4px 8px; text-align: center;
+}
+.load-instrument {
+  min-width: 0; padding: 5px 8px 4px; border-radius: 15px; border: 1px solid #ffffff34;
+  background: rgb(15 34 29 / .58); color: #f4f9ed;
+}
+.dial-face { position: relative; }
+.dial-face svg { display: block; width: 100%; }
 .dial-track { stroke: #ffffff65; stroke-width: 3; }
 .dial-ticks { stroke: #f3f5dbaf; stroke-width: 3; }
-#dialArc { stroke: #e8f4bf; stroke-width: 4; }
-.dial-reading { position: absolute; inset: 33% 0 auto; font: 460 clamp(23px,2.15vw,32px)/1 ui-rounded,system-ui,sans-serif; letter-spacing: -.055em; }
-.dial-label,.dial-time { display: block; font-size: 12px; line-height: 1.45; }
-.dial-label { margin-top: -10%; font-weight: 650; }
-.dial-time { font-size: 11px; }
+.dial-arc { stroke: #dceeb9; stroke-width: 4; }
+.over-limit .dial-arc { stroke: #f46b70; }
+.dial-reading { position: absolute; inset: auto 0 10%; font: 550 clamp(20px,1.75vw,27px)/1 ui-rounded,system-ui,sans-serif; letter-spacing: -.05em; }
+.dial-label { font-size: 13px; font-weight: 650; }
+.dial-alert { display: block; min-height: 1.2em; font-size: 10px; line-height: 1.2; }
+.dial-time { grid-column: 1/-1; font-size: 11px; }
 .bench-bar .mode-switch,.plot-modes {
   display: inline-flex; gap: 3px; padding: 4px; margin: 0; border-radius: 18px;
   background: #56796d16; box-shadow: inset 0 1px 3px #183e3621, 0 1px 0 #ffffff9c;
@@ -24,9 +33,19 @@
   background: #fff; color: #155944; box-shadow: 0 1px 4px #294e4126, inset 0 1px #fff;
 }
 .bench-grid,.workspace .bench-bar { display: grid; grid-template-columns: minmax(0,1fr) minmax(300px,350px); column-gap: 16px; }
-.workspace .bench-bar { padding-inline: 0; }
-.load-instrument { justify-self: center; }
-.settings-dock,.plot-dock,.reading-strip,.energy-dashboard .panel,.matlab-results {
+.workspace .bench-bar {
+  padding-inline: 0; grid-template-areas: "title gauges" "modes gauges";
+  row-gap: 8px; align-content: center;
+}
+.workspace .bench-bar .scene-title { grid-area: title; align-self: end; margin: 0; }
+.bench-bar .load-gauges { grid-area: gauges; }
+.mode-toolbar {
+  grid-area: modes; align-self: start; min-width: 0; display: flex; align-items: center;
+  flex-wrap: wrap; gap: 6px 12px;
+}
+.mode-toolbar .mode-switch { flex: none; }
+
+.settings-dock,.plot-dock,.reading-strip,.energy-dashboard .panel {
   min-width: 0; border: 1px solid #ffffffce; border-radius: 22px; box-shadow: var(--edge), var(--lift);
 }
 .energy-dashboard {
@@ -34,7 +53,7 @@
   --power-ink: #185443;
   --power-fill: #31856b;
 }
-.settings-dock,.reading-strip,.matlab-results,.energy-dashboard .panel {
+.settings-dock,.reading-strip,.energy-dashboard .panel {
   background: var(--data-surface);
   border-color: rgb(99 109 111 / .52);
   -webkit-backdrop-filter: blur(18px);
@@ -46,39 +65,11 @@
 .setup-group { min-width: 0; margin: 0 18px 15px; padding: 9px 0 0; border: 0; border-top: 1px solid #78827d50; }
 .setup-group legend { padding: 0 8px 0 0; color: #233e34; font-size: 14px; font-weight: 650; }
 .setup-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; align-items: end; }
-.setup-group.transformer-settings { border: 0; padding: 0; }
-.transformer-settings legend { padding: 0; margin-bottom: 5px; color: #234e3c; }
-.transformer-fields {
-  display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 9px 12px;
-}
-.transformer-fields > div { min-width: 0; }
-.transformer-fields label { display: block; margin-bottom: 4px; }
-.transformer-fields .rated-capacity {
-  grid-column: 1/-1; display: flex; align-items: center; justify-content: space-between;
-  gap: 12px; padding: 9px 12px; border-radius: 12px;
-  color: var(--power-ink); background: linear-gradient(110deg,#edf6efbf,#e0efe57a);
-  border: 1px solid #8fa99c85;
-}
-.transformer-settings .rated-capacity label { color: inherit; margin: 0; font-size: 14px; }
-.transformer-settings .number-field {
-  display: flex; align-items: center; gap: 4px; padding-right: 9px;
-  border: 1px solid #b7cac1; border-radius: 11px; background: #fcfefb;
-}
-.transformer-settings .number-field span { flex: none; font-size: 12px; color: #476153; }
-.transformer-settings .number-field input {
-  flex: 1; width: 0; border: 0; height: 40px; padding: 4px 0 4px 10px; background: transparent;
-}
-.transformer-settings input { font-variant-numeric: tabular-nums; }
-.transformer-settings .number-field:focus-within { outline: 2px solid #338269; outline-offset: 2px; }
-.transformer-settings .number-field input:focus { box-shadow: none; outline: none; }
-.rated-capacity .number-field { width: 7.8rem; background: #ffffffba; border-color: #93afa0; }
-.rated-capacity .number-field input { color: var(--power-ink); font-size: 23px; }
-.rated-capacity .number-field span { color: #466656; }
-.rated-capacity .number-field:focus-within { outline-color: #377d61; }
+#matlabSettings { grid-template-columns: repeat(auto-fit,minmax(min(100%,86px),1fr)); }
 @media (min-width:781px) {
   .bench-grid { grid-template-areas: "plot settings"; }
-  .bench-grid > .settings-dock { grid-area: settings; }
-  .bench-grid > .plot-dock { grid-area: plot; }
+  .bench-grid > .settings-dock { grid-area: settings; align-self: start; }
+  .bench-grid > .load-workspace { grid-area: plot; }
 }
 .setup-fields .field { display: grid; gap: 4px; min-width: 0; margin: 0; }
 .setup-group .preset-times { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 9px; margin-top: 8px; }
@@ -91,7 +82,7 @@
 }
 .setup-group :is(input,select):focus,.reading-time select:focus { border-color: #248364; box-shadow: 0 0 0 3px #70ba992e; }
 .preset-times>div,.inspect-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
-.preset-times button,.single-time,.reading-strip button,.matlab-results button {
+.preset-times button,.single-time,.reading-strip button,.matlab-results button,.circuit-reading button {
   background: #ffffffc9; border: 1px solid #bdcfc6; color: #264d40; border-radius: 9px; padding: 6px 10px; font-size: 12px;
 }
 .single-time { margin: 12px 0 0; }
@@ -118,13 +109,36 @@
 .plot-modes { background: #0e211f7d; box-shadow: inset 0 0 0 1px #ffffff1e; }
 .plot-modes button { color: #ccded8; padding: 7px 11px; }
 .plot-modes button[aria-pressed="true"] { background: #edf1df; color: #243b2b; box-shadow: 0 1px 5px #0003; }
-.scope-readout { justify-content: flex-start; border-top: 1px solid #defff222; margin: 14px 0 0; padding: 12px 0; }
+.scope-readout { justify-content: flex-start; margin-top: 12px; padding: 10px 0; border-top: 1px solid #defff229; }
+.scope-settings { display: flex; flex-wrap: wrap; gap: 6px; margin-inline-start: auto; justify-content: flex-end; }
+.scope-settings label {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0;
+  padding: 3px 8px 3px 11px; border: 1px solid #ffffff50; border-radius: 11px;
+  background: rgb(18 34 30 / .58); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  color: #f2f6ef; font-size: 12px; line-height: 1.35;
+}
+.scope-input {
+  display: flex; align-items: center; gap: 2px; min-width: 0; padding: 0 5px;
+  border-radius: 6px; background: rgb(255 255 255 / .12);
+}
+.scope-input input {
+  width: 5ch; min-width: 0; height: 32px; padding: 0; border: 0; border-radius: 4px;
+  background: transparent; color: #fff; color-scheme: dark; font: 650 16px/1.2 system-ui,sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.scope-input small { margin-left: auto; color: #deeadf; font-size: 11px; }
+.scope-input:focus-within { outline: 2px solid #c0ebc4; outline-offset: 2px; }
+.scope-input:has(input:disabled) { background: transparent; }
+.scope-input input:disabled { opacity: 1; -webkit-text-fill-color: #f2f4ea; }
+.scope-footnote { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 2px 12px; }
+.scope-footnote .chart-range { border: 0; margin: 0; padding: 0; background: none; }
 .scope-readout strong { font: 550 clamp(24px,2.4vw,35px)/1.15 ui-monospace,monospace; letter-spacing: -.055em; color: #ecfff7; }
 .scope-readout .playback-state { margin: 0; color: #def1e9; background: #c8efde18; }
 .scope-readout #recordProgress, .plot-comparison dd, .dial-reading { font-variant-numeric: tabular-nums; }
 .scope-readout .playing { background: #b1efcf; color: #13422e; }
-.scope-readout .chart-range { margin-left: auto; padding: 0; border: 0; background: none; font-variant-numeric: tabular-nums; }
-.scope-plot { flex: 1; position: relative; min-height: 246px; }
+.jump-to-controls { display: none; }
+.load-workspace { min-width: 0; align-self: start; }
+.scope-plot { position: relative; height: clamp(200px, 27dvh, 280px); }
 .workspace .scope-plot .chart-box { position: absolute; inset: 0; height: auto; }
 /* Keep the reference line visible even when no records have been drawn. */
 .plot-empty { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 10px; border-top: 1px solid #ffffff38; padding: 10px 0 2px; }
@@ -169,27 +183,23 @@
 .allocation-table .power-meter span { background: var(--power-fill); }
 .allocation-table .at-minimum .allocation-tag { color: var(--power-ink); background: #ffe7ce; }
 .energy-dashboard .allocation-table .inactive-row .final-power { color: #5b695f; }
-.energy-dashboard .matlab-results .panel { box-shadow: none; border-color: #cbdad2; border-radius: 15px; }
-.matlab-results .latest-measurement { background: #d6ebe0; border-radius: 7px; }
-.matlab-results .auto-detail-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,250px),1fr)); gap: 12px; }
-.matlab-results .auto-detail-grid>div { min-width: 0; padding: 10px; border-radius: 12px; background: #f4f7f2; }
-.matlab-results .auto-detail-grid h3 { font-size: 14px; }
 @media (prefers-reduced-motion:no-preference) {
   .energy-dashboard :is(button,.mode-switch a,input,select) { transition: background-color .18s,border-color .18s,box-shadow .18s,transform .18s; }
   .energy-dashboard button:enabled:active { transform: scale(.97); }
 }
 @media (prefers-reduced-transparency:reduce) {
-  .settings-dock,.reading-strip,.matlab-results,.energy-dashboard .panel { background: white; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .settings-dock,.reading-strip,.energy-dashboard .panel { background: white; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media(max-width:780px) {
-  .workspace .bench-bar { display: flex; min-height: 128px; }
+  .workspace .bench-bar { grid-template-areas: "title gauges" "modes modes"; grid-template-columns: minmax(0,1fr) minmax(145px,30%); min-height: 128px; }
   .energy-dashboard #simulationControls { scroll-margin-top: 12px; }
   .energy-dashboard .project-header .connection-label { font-size: 11px; }
 
   .workspace .bench-bar { padding: 15px 0 12px; }
   .bench-grid { grid-template-columns: minmax(0,1fr); gap: 12px; }
   .dock-footer { padding: 11px 16px; }
-  .scope-plot { min-height: 285px; }
+  .scope-plot { height: clamp(210px, 30dvh, 270px); }
+  .jump-to-controls { display: inline-flex; align-items: center; min-height: 36px; margin-bottom: 8px; padding: 4px 12px; border-radius: 10px; background: #182b22e0; color: #f1f6ee; font-size: 13px; }
   .reading-history { margin-left: 0; }
 }
 @media(max-width:450px) {
@@ -199,8 +209,7 @@
   .energy-dashboard .project-header { gap: 7px; }
   .workspace .bench-bar { gap: 6px; padding-inline: 1px; }
   .workspace .bench-bar h2 { font-size: clamp(23px,6.3vw,29px); }
-  .load-instrument { width: 100px; }
-  .dial-reading { font-size: 21px; top: 25%; }
+  .dial-reading { font-size: 21px; }
   .dial-label,.dial-time { font-size: 10px; }
 }
 
@@ -216,10 +225,10 @@
 .reading-strip :is(label,dt,.reading-history),.reading-history #slotRuns a { color: #40594d; }
 .reading-strip dl>div { border-color: #86ae97; }
 @media (prefers-reduced-motion:no-preference) {
-  #dialArc { transition: stroke-dasharray .15s ease-out; }
+  .dial-arc { transition: stroke-dasharray .15s ease-out; }
 }
 @media (prefers-reduced-transparency:reduce) {
-  .plot-dock { background: #202f28; backdrop-filter: none; }
+  .plot-dock, .scope-settings label { background: #202f28; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 .clock-label { font-size: 12px; color: #e0e6d9; }
@@ -232,21 +241,27 @@
 .plot-comparison div:nth-child(2) dd { color: #a8f1cf; }
 .energy-dashboard .allocation-table :is(th,td):nth-child(n+2):nth-child(-n+7) { text-align: right; }
 .energy-dashboard .allocation-values dt { line-height: 1.45; }
+@media (min-width:781px) and (max-width:1280px) {
+  .scope-settings label { display: grid; gap: 2px; padding: 4px 6px; }
+}
 @media(max-width:600px) {
   .plot-comparison { display: grid; }
   .plot-comparison dl { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
   .plot-comparison dl>div { display: grid; gap: 2px; }
   .plot-comparison dt { font-size: 12px; }
-  .scope-readout .chart-range { flex-basis: 100%; margin-left: 0; font-size: 11px; }
+  .scope-settings { width: 100%; }
+  .scope-settings label { display: grid; justify-content: stretch; gap: 3px; flex: 1; min-width: 0; padding: 5px 7px; }
+  .scope-input { min-height: 40px; }
   .setup-group .preset-times button, .setup-group .single-time, .inspect-actions button { min-height: 34px; }
   .dock-footer button { min-height: 44px; }
 }
-@media(max-width:390px) {
-  .workspace .bench-bar { display: grid; grid-template-columns: minmax(0,1fr) 100px; gap: 6px 8px; }
-  .scene-title { display: contents; }
-  .scene-title h2 { grid-area: 1/1; }
-  .load-instrument { grid-area: 1/2; }
-  .scene-title .mode-switch { grid-column: 1/-1; justify-self: start; }
+@media(max-width:640px) {
+  .workspace .bench-bar { gap: 8px; }
+  .bench-bar .scene-title { align-self: center; }
+  .load-gauges { width: 100%; align-self: center; }
+  .load-instrument { padding-inline: 2px; }
+  .dial-reading { font-size: clamp(14px,3.6vw,21px); }
+
 }
 
 /* The landscape stays visible between the four independent readouts. */
@@ -275,7 +290,7 @@
   display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px;
   margin: 12px 0; padding: 0;
 }
-.report-metrics > div {
+.report-metrics > div, .circuit-reading .circuit-values > div {
   min-width: 0; padding: 10px 12px; border: 1px solid #8290878a;
   border-radius: 14px; background: var(--data-surface);
   backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
@@ -311,5 +326,43 @@
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .report-metrics > div { background: white; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .report-metrics > div, .circuit-reading .circuit-values > div { background: white; backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
+/* Circuit measurements share the dashboard palette. Units stay with each value. */
+.energy-dashboard .matlab-results { min-width: 0; padding: 0; border: 0; background: transparent; }
+.matlab-results > .circuit-heading,
+.circuit-reading > .circuit-heading,
+.matlab-results .circuit-toolbar {
+  padding: 8px 14px; border-radius: 14px; color: #f0f5e8; background: rgb(19 30 23 / .86);
+}
+.matlab-results .circuit-toolbar a { color: #e1efcb; }
+.circuit-heading, .circuit-toolbar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; }
+.circuit-heading h2 { margin: 0; font-size: clamp(18px,2vw,24px); }
+.circuit-state { padding: 4px 10px; border: 1px solid #9cac9e; border-radius: 12px; background: rgb(255 255 255 / .10); font-size: 13px; }
+.circuit-reading { margin-top: 14px; }
+.circuit-reading > .circuit-heading { margin-bottom: 6px; align-items: center; }
+.circuit-reading h3 { color: inherit; font-size: 14px; margin: 0; }
+.circuit-values { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 12px; margin: 0; }
+.circuit-values .measured dd { color: var(--power-ink); }
+.circuit-values dt { font-size: 12px; color: #425a4e; }
+.circuit-values dd { margin: 3px 0 0; font-size: clamp(16px,1.5vw,22px); font-weight: 650; font-variant-numeric: tabular-nums; }
+.circuit-toolbar { margin-top: 12px; font-size: 13px; }
+.matlab-results h3 { line-height: 1.45; }
+.matlab-results .section-heading h3 { margin: 0; font-size: 17px; }
+.matlab-results .circuit-plot canvas { max-width: 100%; }
+.matlab-results .circuit-plot .lab-chart-box { contain: inline-size; height: clamp(210px,26vh,280px); }
+.matlab-results #detail .lab-chart-box { height: clamp(245px,34vh,350px); }
+.matlab-results p.lab-muted { margin: 6px 0 0; color: #475e51; font-size: 12px; }
+.wave-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; }
+.wave-selector { display: inline-flex; flex-wrap: wrap; gap: 3px; border-radius: 13px; background: #e0e9e2; padding: 3px; margin: 4px 0 8px; }
+.wave-selector button { border: 0; background: transparent; border-radius: 10px; padding: 7px 13px; }
+.wave-selector button[aria-pressed="true"] { background: #225743; color: white; }
+.wave-stats { margin-top: 12px; padding-top: 10px; border-top: 1px solid #64756856; }
+.wave-stats dd { font-size: 15px; }
+.matlab-results .auto-table-scroll td small { display: block; color: #4e6055; }
+@media(max-width:780px) {
+  .circuit-values { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .circuit-heading { align-items: start; }
+  .circuit-state { font-size: 12px; }
 }

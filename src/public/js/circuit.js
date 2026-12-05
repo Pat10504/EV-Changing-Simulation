@@ -66,11 +66,11 @@ function render(item) {
   updateCommand()
 }
 function chart(canvas, unit, datasets) {
-  return new Chart(canvas,{type:'line',data:{datasets},options:{responsive:true,maintainAspectRatio:false,animation:false,
+  return new Chart(canvas,{type:'line',data:{datasets:datasets.map(dataset=>({...dataset,pointBackgroundColor:dataset.borderColor,pointBorderColor:dataset.borderColor}))},options:{responsive:true,maintainAspectRatio:false,animation:false,
     parsing:false,normalized:true,interaction:{mode:'index',intersect:false},
     elements:{point:{radius:0,hitRadius:8},line:{tension:0,borderWidth:2}},
     scales:{x:{type:'linear',min:0,title:{display:true,text:'เวลาภายในวงจร (s)'},grid:{color:'#edf1f3'}},y:{title:{display:true,text:unit},grid:{color:'#edf1f3'}}},
-    plugins:{legend:{position:'bottom',labels:{boxWidth:18,font:{family:'system-ui',size:11}}},tooltip:{callbacks:{title:items=>`${items[0]?.parsed.x.toFixed(4)} s`,label:item=>`${item.dataset.label}: ${number(item.parsed.y)} ${unit}`}}}}})
+    plugins:{legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',boxWidth:9,boxHeight:9,font:{family:'system-ui',size:11}}},tooltip:{callbacks:{title:items=>`${items[0]?.parsed.x.toFixed(4)} s`,label:item=>`${item.dataset.label}: ${number(item.parsed.y)} ${unit}`}}}}})
 }
 function plotResults(r) {
   const data = r.series

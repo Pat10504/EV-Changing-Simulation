@@ -47,6 +47,13 @@ function setupDayView() {
     display()
     updateControlAvailability()
   }
+  function updateGauge(gauge, percent, overLimit) {
+    gauge.querySelector('.dial-reading').textContent = formatNumber(percent) + '%'
+    const arc = Math.max(0, Math.min(100, percent))
+    gauge.querySelector('.dial-arc').setAttribute('stroke-dasharray', arc + ' 100')
+    gauge.classList.toggle('over-limit', overLimit)
+    gauge.querySelector('.dial-alert').textContent = overLimit ? 'เกินขีดจำกัด' : ''
+  }
   function display() {
     const visible = overview ? frames : chartRows
     const times = visible.map(row => row.time)
@@ -86,10 +93,9 @@ function setupDayView() {
     ui.comparisonAfter.textContent = formatNumber(frame.adjusted_total_load_percent) + '%'
     ui.comparisonLimit.textContent = formatNumber(100 * frame.load_limit_kVA / frame.transformer_kVA) + '%'
     ui.plotComparison.hidden = false
-    ui.slotLoad.textContent = formatNumber(frame.adjusted_total_load_percent) + '%'
-    const arc = Math.min(100, Math.max(0, frame.adjusted_total_load_percent))
-    ui.dialArc.setAttribute('stroke-dasharray', arc + ' 100')
-    ui.dialTime.textContent = 'หลังจัดสรร · ' + frame.time
+    updateGauge(ui.beforeGauge, frame.total_load_percent, frame.status === 'OVERLOAD')
+    updateGauge(ui.afterGauge, frame.adjusted_total_load_percent, frame.remaining_over_limit_kVA > 0)
+    ui.dialTime.textContent = frame.time
     const allocation = frame.charger_adjusted.active_50kW
     ui.slotTarget.textContent = allocation?.active ? formatNumber(allocation.new_power_kW) + ' kW' : 'ไม่มีรถชาร์จ'
     const row = matlabMode ? matlabPlayback?.rowAt(frame.time) : null
@@ -113,9 +119,9 @@ function setupDayView() {
     ui.inspectTime.disabled = ui.previousSlot.disabled = ui.nextSlot.disabled = ui.followSlot.disabled = true
     ui.slotDetail.hidden = true
     ui.inspectTime.replaceChildren(new Option('--:--', ''))
-    ui.slotLoad.textContent = '0%'
+    updateGauge(ui.beforeGauge, 0, false)
+    updateGauge(ui.afterGauge, 0, false)
     ui.slotTarget.textContent = ui.slotMeasured.textContent = '0 kW'
-    ui.dialArc.setAttribute('stroke-dasharray', '0 100')
     ui.dialTime.textContent = 'รอผลจำลอง'
     ui.reviewTitle.textContent = 'รายละเอียดช่วงเวลา'
     ui.slotNote.textContent = 'คลิกจุดบนกราฟเพื่ออ่านผล'

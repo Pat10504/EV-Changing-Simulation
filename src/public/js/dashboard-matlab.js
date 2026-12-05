@@ -7,7 +7,8 @@ function setupMatlabPlayback() {
   const query = new URLSearchParams(window.location.search)
   let batchId = query.get('batch')
   let batch = null, busy = false, loading = false, reload = false, selectedFrame = ''
-  let comparison = null, signature = '', detailCharts = [], detailRequest = 0
+  let comparison = null, signature = '', detailRequest = 0
+  let waveChart = null, detailResult = null, signal = 'power_kW', waveWindow = 'full'
   const number = value => value == null ? '—' : Number(value).toLocaleString('en-US',{maximumFractionDigits:2})
   const labels = {ready:'พร้อมเริ่ม',running:'กำลังรัน',submitting:'กำลังส่ง',pausing:'รอพักหลังจบรอบ',stopping:'รอหยุดหลังจบรอบ',paused:'พักอยู่',complete:'ครบแล้ว',completed_with_errors:'ครบแล้ว · มีรอบล้มเหลว',stopped:'หยุดแล้ว',pending:'รอคิว',skipped:'ไม่มีรถชาร์จ',failed:'ล้มเหลว',cancelled:'ไม่ได้รัน'}
   async function api(path, options) {
@@ -17,21 +18,30 @@ function setupMatlabPlayback() {
     return data
   }
   const post = body => ({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
-  function chart(canvas, data, xOptions = {}) {
+  const targetColor = '#785b35', measuredColor = '#166956'
+  const waveSignals = {
+    power_kW: { label:'กำลังแบตเตอรี่', unit:'kW', color:measuredColor, target:'target_kW' },
+    current_A: { label:'กระแสชาร์จ', unit:'A', color:'#65529a', target:'target_current_A' },
+    voltage_V: { label:'แรงดันแบตเตอรี่', unit:'V', color:'#336da1' },
+  }
+  const signed = value => Number.isFinite(value) ? (value > 0 ? '+' : '') + number(value) : '—'
+  function plot(canvas, type, data, x, y, plugins = []) {
     return new Chart(canvas, {
-      type: 'line', data,
+      type, data, plugins,
       options: {
-        responsive: true, maintainAspectRatio: false,
-        animation: reducedMotion ? false : { duration: 200, easing: 'easeOutQuart' },
-        color: '#405d51', interaction: { mode: 'index', intersect: false },
-        elements: { line: { borderWidth: 2.5, tension: 0 }, point: { radius: 3, hoverRadius: 5 } },
-        scales: {
-          x: { grid: { display: false }, ticks: { maxRotation: 0, maxTicksLimit: 7 }, title: { display: true, text: 'เวลาโหลด' }, ...xOptions },
-          y: { grid: { color: '#dbe6de' }, title: { display: true, text: 'kW' } },
+        responsive:true, maintainAspectRatio:false, animation:false, color:'#385247',
+        interaction:{mode:'index', axis:'x', intersect:false},
+        elements:{line:{tension:0,borderWidth:2},point:{radius:0,hoverRadius:4}},
+        scales:{
+          x:{grid:{display:false},ticks:{maxRotation:0,maxTicksLimit:7},...x},
+          y:{grid:{color:'#647c6e25'},ticks:{maxTicksLimit:6},...y},
         },
-        plugins: {
-          legend: { position: 'bottom', labels: { boxWidth: 18, boxHeight: 4, padding: 13 } },
-          tooltip: { backgroundColor: '#163a31', cornerRadius: 10, padding: 10 },
+        plugins:{
+          legend:{position:'bottom',onClick(){},labels:{usePointStyle:true,pointStyle:'circle',boxWidth:9,boxHeight:9,padding:14}},
+          tooltip:{backgroundColor:'#19392e',padding:10,callbacks:{
+            title:items=> x.type === 'linear' ? 'เวลาในวงจร ' + items[0].parsed.x.toFixed(4) + ' s' : 'เวลาโหลด ' + items[0].label,
+            label:item=>item.dataset.label+' · '+number(item.parsed.y)+' '+y.title.text,
+          }},
         },
       },
     })
@@ -69,7 +79,6 @@ function setupMatlabPlayback() {
       state === 'paused' ? 'กดจำลองต่อเพื่อทำงานที่ค้างไว้' :
       ['complete','completed_with_errors','stopped'].includes(state) ? 'เปิดกราฟย้อนหลัง หรือกดชุดใหม่เพื่อเลือกเวลาอีกครั้ง' :
       state === 'running' ? 'พักและหยุดมีผลหลังเก็บผลของแถวปัจจุบัน' : 'เริ่มจำลองเพื่อส่งคำสั่งให้ตู้ 50 kW ทีละช่วงเวลา'
-    el.latestGraph.hidden = !batch?.rows.some(row => row.summary)
     el.newBatchButton.hidden = !matlabMode || !batchId
     el.newBatchButton.disabled = busy
     const locked = busy || Boolean(batchId)
@@ -117,14 +126,20 @@ function setupMatlabPlayback() {
     }
     el.playbackState.textContent = labels[data.status] || data.status
     el.playbackState.className = 'playback-state' + (data.status === 'running' ? ' playing' : '')
-    const state = data.status === 'running' && !row.summary && row.active_units ? 'กำลังรอผล MATLAB' : labels[row.status]
-    el.batchMessage.textContent = [row.time, state, row.active_units ? 'เป้า ' + number(row.target_power_kW) + ' kW' : 'ไม่มีรถชาร์จ',
-      row.summary ? 'วัดได้ ' + number(row.summary.power_kW) + ' kW' : '', data.message].filter(Boolean).join(' · ')
+    const waiting = row.status === 'running' && !row.summary
+    const state = row.summary ? 'ได้รับผลวัดแล้ว' : waiting ? 'รอผลจากวงจร' : (labels[row.status] || row.status)
+    el.batchMessage.textContent = ['ชุดทดลอง' + (labels[data.status] || data.status), 'แถว ' + row.time + ' ' + state,
+      !row.summary && row.active_units ? 'เป้า ' + number(row.target_power_kW) + ' kW' : '', data.message].filter(Boolean).join(' · ')
     const latest = data.rows.findLast(entry => entry.summary)
     el.latestMeasurement.hidden = !latest
     if (latest) {
-      const measured = latest.summary
-      el.latestMeasurement.textContent = `ผลวัดล่าสุด ${latest.time} · เป้า ${number(latest.target_power_kW)} kW · วัดได้ ${number(measured.power_kW)} kW · คลาดเคลื่อน ${number(measured.error_percent)}% · ${number(measured.voltage_V)} V · ${number(measured.current_A)} A`
+      const m = latest.summary
+      el.latestTime.textContent = 'MATLAB · ผลวัดล่าสุดเวลา ' + latest.time + ' · ค่าเฉลี่ยช่วงท้าย 20%'
+      el.lastTarget.textContent = number(latest.target_power_kW) + ' kW'
+      el.lastPower.textContent = number(m.power_kW) + ' kW'
+      el.lastDifference.textContent = signed(m.error_percent) + '%'
+      el.lastVoltage.textContent = number(m.voltage_V) + ' V'
+      el.lastCurrent.textContent = number(m.current_A) + ' A'
     }
     const complete = data.rows.filter(r => r.summary).length
     el.progressText.textContent = 'ได้ผลวัด ' + complete + ' จาก ' + data.rows.length + ' แถว'
@@ -138,30 +153,49 @@ function setupMatlabPlayback() {
         const timeButton = document.createElement('button')
         timeButton.textContent = row.time
         timeButton.addEventListener('click', () => { dayView.select(row.time); el.inspectTime.scrollIntoView({block:'center'}) })
-        cell('').append(timeButton)
-        cell(number(row.active_units)); cell(`${number(row.target_power_kW)} kW / ${number(row.target_current_A)} A`)
+        const timeCell = cell('')
+        timeCell.append(timeButton)
+        cell(number(row.active_units))
+        const target = cell(number(row.target_power_kW) + ' kW')
+        const current = document.createElement('small')
+        current.textContent = number(row.target_current_A) + ' A'
+        target.append(current)
         const m = row.summary
-        cell(m ? `${number(m.power_kW)} kW / ${number(m.voltage_V)} V / ${number(m.current_A)} A` : '—')
-        cell(m ? `${m.error_percent >= 0 ? '+' : ''}${number(m.error_percent)}%` : '—')
+        const measured = cell(m ? number(m.power_kW) + ' kW' : '—')
+        if (m) {
+          const electric = document.createElement('small')
+          electric.textContent = number(m.voltage_V) + ' V · ' + number(m.current_A) + ' A'
+          measured.append(electric)
+        }
+        cell(m ? signed(m.error_percent) + '%' : '—')
         cell(m ? (m.stable_tail ? 'ผ่านเกณฑ์เบื้องต้น' : 'ยังแกว่ง') : '—').className = m && !m.stable_tail ? 'auto-warning' : ''
         const grid = cell(row.control_status === 'LIMITED' ? `ยังเกิน ${number(row.remaining_over_limit_kVA)} kVA` : 'อยู่ในขีดจำกัด')
         grid.className = row.control_status === 'LIMITED' ? 'auto-warning' : 'auto-good'
         const status = cell(labels[row.status] || row.status)
         if (row.message) { const note = document.createElement('small'); note.textContent = row.message; status.append(note) }
-        if (row.status === 'complete') { const button = document.createElement('button'); button.textContent = 'ดูกราฟ'; button.setAttribute('aria-label',`ดูกราฟเวลา ${row.time}`); button.addEventListener('click',()=>showDetail(row.id)); status.append(' ',button) }
+        if (row.status === 'complete') { const button = document.createElement('button'); button.textContent = 'ดูกราฟ'; button.setAttribute('aria-label',`ดูกราฟเวลา ${row.time}`); button.addEventListener('click',()=>showDetail(row.id)); timeCell.append(' ',button) }
         el.rows.append(tr)
       }
-      const visited = data.status === 'ready' ? [] : data.rows.slice(0, data.frame.index + 1)
-      const chartData = {labels:visited.map(r=>r.time),datasets:[
-        {label:'กำลังเป้าหมาย (kW)',data:visited.map(r=>r.target_power_kW),borderColor:'#dc8c34',borderDash:[6,4]},
-        {label:'กำลังเฉลี่ยจาก MATLAB (kW)',data:visited.map(r=>r.summary?.power_kW ?? null),borderColor:'#157d73',backgroundColor:'#157d73',spanGaps:false},
+      const rows = data.rows
+      const shortRun = rows.length <= 24
+      const type = shortRun ? 'bar' : 'line'
+      const chartData = {labels:rows.map(r=>r.time),datasets:[
+        {label:'เป้าหมาย',data:rows.map(r=>r.active_units ? r.target_power_kW : null),borderColor:targetColor,
+          backgroundColor:shortRun?'#c8ad82':targetColor,borderDash:[5,4],borderRadius:4,categoryPercentage:0.48,maxBarThickness:40,pointRadius:1},
+        {label:'ผลวัดเฉลี่ย',data:rows.map(r=>r.summary?.power_kW ?? null),borderColor:measuredColor,
+          backgroundColor:measuredColor,borderRadius:4,categoryPercentage:0.48,maxBarThickness:40,pointRadius:2,spanGaps:false},
       ]}
-      if (comparison) { comparison.data = chartData; comparison.update() } else {
-        comparison = chart(el.comparisonChart,chartData)
+      if (comparison && comparison.config.type === type) {
+        comparison.data = chartData
+        comparison.update('none')
+      } else {
+        comparison?.destroy()
+        comparison = plot(el.comparisonChart,type,chartData,{title:{display:true,text:'เวลาในตารางโหลด (นาฬิกา)'}},
+          {beginAtZero:true,suggestedMax:50,title:{display:true,text:'kW'}})
         comparison.options.onClick = (_event, points) => {
           const row = batch.rows[points[0]?.index]
-          if (row) dayView.select(row.time)
-            if (row?.summary) showDetail(row.id)
+          if (row?.summary) showDetail(row.id)
+          else if (row) dayView.select(row.time)
         }
       }
     }
@@ -178,19 +212,66 @@ function setupMatlabPlayback() {
       if (request !== detailRequest || !matlabMode || dayView.time !== selectedTime) return
       el.detail.hidden = false
       const r = data.result, m = r.summary
-      el.detailTitle.textContent = `ผลวงจรเวลา ${data.snapshot.time} · เป้าหมาย ${number(r.target_kW)} kW`
-      el.detailSummary.textContent = `เฉลี่ยช่วง ${number(m.window_start_s)}–${number(m.window_end_s)} s · กำลัง ${number(m.power_kW)} kW (ช่วงแกว่ง ${number(m.power_min_kW)}–${number(m.power_max_kW)} kW) · DC bus ${number(m.dc_bus_V)} V · ใช้เวลาคำนวณ ${number(r.wall_time_s)} s · ${m.stable_tail ? 'ผ่านเกณฑ์ความนิ่งเบื้องต้น' : 'ช่วงท้ายยังแกว่ง'} ไม่ใช่การรับรองวงจร`
-      detailCharts.forEach(c=>c.destroy()); detailCharts=[]
-      for (const [canvas,key,unit,target,color] of [[el.detailPower,'power_kW','kW',r.target_kW,'#157d73'],[el.detailCurrent,'current_A','A',r.target_current_A,'#795ab7'],[el.detailVoltage,'voltage_V','V',null,'#316fbb']]) {
-        const points = r.series.time_s.map((x,i)=>({x,y:r.series[key][i]}))
-        const datasets = [{label:`วัดจากวงจร (${unit})`,data:points,borderColor:color,pointRadius:0}]
-        if (target !== null) datasets.push({label:`เป้าหมาย (${unit})`,data:[{x:0,y:target},{x:r.duration_s,y:target}],borderColor:'#dc8c34',borderDash:[6,4],pointRadius:0})
-        const c = chart(canvas,{datasets},{type:'linear',title:{display:true,text:'เวลาภายในวงจร (s)'}})
-        c.options.scales.y.title.text = unit; c.options.interaction.mode = 'nearest'; c.update(); detailCharts.push(c)
-      }
+      detailResult = r
+      signal = 'power_kW'
+      waveWindow = 'full'
+      el.detailTitle.textContent = 'สัญญาณในวงจร · เวลาโหลด ' + data.snapshot.time + ' · เป้า ' + number(r.target_kW) + ' kW'
+      el.waveRange.textContent = number(m.power_min_kW) + '–' + number(m.power_max_kW) + ' kW'
+      el.waveBus.textContent = number(m.dc_bus_V) + ' V'
+      el.waveRuntime.textContent = number(r.wall_time_s) + ' s'
+      el.waveStability.textContent = m.stable_tail ? 'ผ่านเกณฑ์เบื้องต้น' : 'ยังแกว่ง'
+      drawWave()
       el.detail.scrollIntoView({behavior:reducedMotion ? 'instant' : 'smooth',block:'start'})
     } catch(e) { showMessage(e.message) }
   }
+  function drawWave() {
+    const r = detailResult
+    const {label,unit,color,target} = waveSignals[signal]
+    for (const btn of el.detail.querySelectorAll('[data-wave]')) btn.setAttribute('aria-pressed',String(btn.dataset.wave === signal))
+    waveChart?.destroy()
+    const m = r.summary
+    const hasWindow = Number.isFinite(m.window_start_s) && Number.isFinite(m.window_end_s) && m.window_end_s > m.window_start_s
+    const zoomed = hasWindow && waveWindow === 'tail'
+    const min = zoomed ? m.window_start_s : 0
+    const max = zoomed ? m.window_end_s : r.duration_s
+    for (const btn of el.detail.querySelectorAll('[data-window]')) {
+      btn.disabled = btn.dataset.window === 'tail' && !hasWindow
+      btn.setAttribute('aria-pressed',String(btn.dataset.window === waveWindow))
+    }
+    const data = r.series.time_s.map((x,i)=>({x,y:r.series[signal][i]}))
+      .filter(point=>point.x >= min && point.x <= max)
+    const datasets = [{label:'วัดจากวงจร · '+label,borderColor:color,backgroundColor:color,data,pointRadius:0,borderWidth:1.25}]
+    if (target && Number.isFinite(r[target])) datasets.push({label:(signal === 'current_A' ? 'กระแสคำสั่ง' : 'กำลังเป้าหมาย')+' '+number(r[target])+' '+unit,
+      borderColor:targetColor,backgroundColor:targetColor,borderDash:[6,4],order:-1,pointRadius:0,data:data.map(({x})=>({x,y:r[target]}))})
+    el.waveMeanLabel.textContent = label+'เฉลี่ยช่วงท้าย'
+    el.wavePower.textContent = number(m[signal])+' '+unit
+    const windowNote = hasWindow ? (zoomed ? 'ขยายช่วงเฉลี่ย' : 'แถบสีคือช่วงเฉลี่ย')+' '+number(m.window_start_s)+'–'+number(m.window_end_s)+' s · ' : ''
+    el.detailSummary.textContent = windowNote+'กราฟแสดง '+number(data.length)+' จุด'+(Number.isFinite(r.sample_count) ? ' · คำนวณสถิติจากข้อมูลเต็ม '+number(r.sample_count)+' จุดของรอบนี้' : '')
+    const averageWindow = {id:'averageWindow',beforeDatasetsDraw({ctx,chartArea,scales}) {
+      if (!hasWindow || zoomed) return
+      const start = scales.x.getPixelForValue(r.summary.window_start_s)
+      const end = scales.x.getPixelForValue(r.summary.window_end_s)
+      ctx.save()
+      ctx.fillStyle = 'rgba(75,145,118,.14)'
+      ctx.fillRect(start,chartArea.top,end-start,chartArea.height)
+      ctx.restore()
+    }}
+    el.waveChart.setAttribute('aria-label',label+' ('+unit+') ตามเวลาใน Simulink')
+    waveChart = plot(el.waveChart,'line',{datasets},{type:'linear',min,max,title:{display:true,text:'เวลาภายในวงจร (วินาที)'}},
+      {title:{display:true,text:unit}},[averageWindow])
+  }
+  for (const btn of el.detail.querySelectorAll('[data-wave]')) btn.addEventListener('click',()=>{
+    if (detailResult && signal !== btn.dataset.wave) {
+      signal = btn.dataset.wave
+      drawWave()
+    }
+  })
+  for (const btn of el.detail.querySelectorAll('[data-window]')) btn.addEventListener('click',()=>{
+    if (detailResult && waveWindow !== btn.dataset.window) {
+      waveWindow = btn.dataset.window
+      drawWave()
+    }
+  })
   async function loadHistory() {
     const list = await api('/batches'); el.history.replaceChildren(); el.history.className = 'auto-history-list'
     if (!list.length) { el.history.textContent = 'ยังไม่มีชุดทดลองที่บันทึกไว้'; return }
@@ -242,6 +323,7 @@ function setupMatlabPlayback() {
   }
   let gridStart = '', matlabStart = ''
   function showMode() {
+    el.latestMeasurement.hidden = !matlabMode || !batch?.rows.some(row => row.summary)
     el.newBatchButton.hidden = !matlabMode || !batchId
     document.body.dataset.mode = matlabMode ? 'matlab' : 'grid'
     el.batchContext.hidden = !matlabMode
@@ -309,10 +391,11 @@ function setupMatlabPlayback() {
   el.history.parentElement.addEventListener('toggle',event=>{
     if (event.target.open) loadHistory().catch(error=>showMessage(error.message))
   })
-  el.latestGraph.addEventListener('click', () => {
+  function openLatestMeasurement() {
     const latest = batch?.rows.findLast(row => row.summary)
     if (latest) showDetail(latest.id)
-  })
+  }
+  el.openLastMeasurement.addEventListener('click', openLatestMeasurement)
   socket.on('circuit:updated', id => {
     if (!matlabMode) return
     refreshQueue()

@@ -31,43 +31,82 @@
 
 
     <div class="bench-bar">
-      <div class="scene-title"><h2>การจัดสรรกำลังชาร์จ</h2><nav class="mode-switch" aria-label="วิธีจำลอง"><a id="gridModeLink" href="/dashboard">คำนวณโหลด</a><a id="matlabModeLink" href="/dashboard?mode=matlab">โหลด + วงจร MATLAB</a></nav></div>
-      <div class="load-instrument">
-        <svg viewBox="0 0 180 108" aria-hidden="true" fill="none">
-          <path class="dial-track" d="M12 91a78 78 0 0 1 156 0"/>
-          <path class="dial-ticks" d="M18 91a72 72 0 0 1 144 0" pathLength="100" stroke-dasharray=".4 4.6"/>
-          <path id="dialArc" d="M12 91a78 78 0 0 1 156 0" pathLength="100" stroke-dasharray="0 100"/>
-        </svg>
-        <span id="slotLoad" class="dial-reading">0%</span>
-        <span class="dial-label">โหลดเทียบพิกัดหม้อแปลง</span><span id="dialTime" class="dial-time">รอผลจำลอง</span>
+      <h2 class="scene-title">การจัดสรรกำลังชาร์จ</h2>
+      <div class="mode-toolbar">
+        <nav class="mode-switch" aria-label="วิธีจำลอง"><a id="gridModeLink" href="/dashboard">คำนวณโหลด</a><a id="matlabModeLink" href="/dashboard?mode=matlab">โหลด + วงจร MATLAB</a></nav>
+        <div class="scope-settings" role="group" aria-label="ค่าหม้อแปลงสำหรับจำลองโหลด">
+          <label for="transformerMva">พิกัดหม้อแปลง
+            <span class="scope-input"><input id="transformerMva" type="number" aria-describedby="capacityUnit" required min="1" step="1" value="50"><small id="capacityUnit">MVA</small></span>
+          </label>
+          <label for="limitPercent">ขีดจำกัดโหลด
+            <span class="scope-input"><input id="limitPercent" type="number" aria-describedby="limitUnit" required min="1" max="100" value="80"><small id="limitUnit">%</small></span>
+          </label>
+          <label for="powerFactor">ตัวประกอบกำลัง
+            <span class="scope-input"><input id="powerFactor" type="number" required min="0.1" max="1" step="0.01" value="0.90"><small>PF</small></span>
+          </label>
+        </div>
+      </div>
+      <div class="load-gauges" role="group" aria-label="โหลดเทียบพิกัดหม้อแปลง">
+        <div class="load-instrument" id="beforeGauge">
+          <span class="dial-label">ก่อนจัดการ</span>
+          <div class="dial-face">
+            <svg viewBox="0 0 180 104" aria-hidden="true" fill="none">
+              <path class="dial-track" d="M12 91a78 78 0 0 1 156 0"/>
+              <path class="dial-ticks" d="M18 91a72 72 0 0 1 144 0" pathLength="100" stroke-dasharray=".4 4.6"/>
+              <path class="dial-arc" d="M12 91a78 78 0 0 1 156 0" pathLength="100" stroke-dasharray="0 100"/>
+            </svg>
+            <strong class="dial-reading">0%</strong>
+          </div>
+          <small class="dial-alert"></small>
+        </div>
+        <div class="load-instrument" id="afterGauge">
+          <span class="dial-label">หลังจัดการ</span>
+          <div class="dial-face">
+            <svg viewBox="0 0 180 104" aria-hidden="true" fill="none">
+              <path class="dial-track" d="M12 91a78 78 0 0 1 156 0"/>
+              <path class="dial-ticks" d="M18 91a72 72 0 0 1 144 0" pathLength="100" stroke-dasharray=".4 4.6"/>
+              <path class="dial-arc" d="M12 91a78 78 0 0 1 156 0" pathLength="100" stroke-dasharray="0 100"/>
+            </svg>
+            <strong class="dial-reading">0%</strong>
+          </div>
+          <small class="dial-alert"></small>
+        </div>
+        <span class="dial-time">โหลดเทียบพิกัดหม้อแปลง · <span id="dialTime">รอผลจำลอง</span></span>
       </div>
     </div>
     <div class="bench-grid">
-      <section id="simulationControls" class="settings-dock" aria-label="พารามิเตอร์และคำสั่ง">
-        <h2><svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7h9m5 0h4M3 17h3m5 0h10"/><circle cx="14.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg>ตั้งค่าการจำลอง</h2>
-        <fieldset class="setup-group transformer-settings">
-          <legend>หม้อแปลง</legend>
-          <div class="transformer-fields">
-            <div class="rated-capacity">
-              <label for="transformerMva">กำลังพิกัด</label>
-              <div class="number-field">
-                <input id="transformerMva" type="number" aria-describedby="capacityUnit" required min="1" step="1" value="50">
-                <span id="capacityUnit">MVA</span>
-              </div>
-            </div>
-            <div>
-              <label for="limitPercent">ขีดจำกัดโหลด</label>
-              <div class="number-field">
-                <input id="limitPercent" type="number" aria-describedby="limitUnit" required min="1" max="100" value="80">
-                <span id="limitUnit">% ของพิกัด</span>
-              </div>
-            </div>
-            <div>
-              <label for="powerFactor">ตัวประกอบกำลัง (PF)</label>
-              <input id="powerFactor" type="number" required min="0.1" max="1" step="0.01" value="0.90">
-            </div>
+      <div class="load-workspace">
+        <a class="jump-to-controls" href="#simulationControls">ตั้งค่าและควบคุมการจำลอง ↓</a>
+        <section id="dailyOverview" class="plot-dock" aria-label="กราฟโหลด">
+          <div class="scope-heading"><div><span>โหลดรวมของพื้นที่ · % ของพิกัดหม้อแปลง</span><h2>ก่อนและหลังจัดสรรกำลังชาร์จ</h2></div>
+            <div class="plot-modes" role="group" aria-label="ช่วงข้อมูลบนกราฟ"><button id="livePlot" aria-pressed="true">ผลขณะจำลอง</button><button id="dayPlot" aria-pressed="false">ภาพรวมทั้งวัน</button></div>
           </div>
-        </fieldset>
+          <div class="scope-readout"><span class="clock-label">เวลาที่จำลองถึง</span><strong id="timeSlot">--:--</strong><div><span id="playbackState" class="playback-state">พร้อมเริ่ม</span> <span id="recordProgress">ยังไม่มีผลคำนวณ</span></div></div>
+          <div class="scope-plot">
+            <div id="liveCanvas" class="chart-box"><canvas id="loadChart" aria-label="กราฟโหลดตามเวลาที่จำลอง" role="img"></canvas></div>
+            <div id="dayCanvas" class="chart-box" hidden><canvas id="overviewChart" aria-label="กราฟโหลดที่คำนวณจากข้อมูลทั้งวัน" role="img"></canvas></div>
+
+          </div>
+          <div id="plotEmpty" class="plot-empty"><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 18h6l3-7 5 13 4-16 3 10h5" stroke-linejoin="round" stroke-linecap="round"/></svg><strong>รอเริ่มจำลอง</strong><span>เลือกเวลา แล้วกด “เริ่มจำลอง” เพื่อดูโหลดบนกราฟ</span></div>
+          <div id="plotComparison" class="plot-comparison" hidden>
+            <span id="comparisonTime"></span>
+            <dl><div><dt>ก่อนจัดสรร</dt><dd id="comparisonBefore"></dd></div><div><dt>หลังจัดสรร</dt><dd id="comparisonAfter"></dd></div><div><dt>เกณฑ์ของรอบนี้</dt><dd id="comparisonLimit"></dd></div></dl>
+          </div>
+          <div class="scope-footnote"><p class="plot-caption" id="daySource">แกนตั้งแสดงโหลดเทียบกับพิกัดหม้อแปลง (%)</p><span id="chartRange" class="chart-range">% ของพิกัดหม้อแปลง</span></div>
+        </section>
+        <section id="latestMeasurement" class="circuit-reading" hidden aria-labelledby="latestTime">
+          <div class="circuit-heading"><h3 id="latestTime">ผลวัดล่าสุด</h3><button type="button" id="openLastMeasurement">ดูกราฟรอบล่าสุด</button></div>
+          <dl class="circuit-values">
+            <div><dt>กำลังเป้าหมาย</dt><dd id="lastTarget"></dd></div>
+            <div class="measured"><dt>กำลังที่แบตเตอรี่</dt><dd id="lastPower"></dd></div>
+            <div><dt>ผลวัดเทียบเป้า</dt><dd id="lastDifference"></dd></div>
+            <div><dt>แรงดันแบตเตอรี่</dt><dd id="lastVoltage"></dd></div>
+            <div><dt>กระแสชาร์จ</dt><dd id="lastCurrent"></dd></div>
+          </dl>
+        </section>
+      </div>
+      <section id="simulationControls" tabindex="-1" class="settings-dock" aria-label="พารามิเตอร์และคำสั่ง">
+        <h2><svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7h9m5 0h4M3 17h3m5 0h10"/><circle cx="14.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg>ตั้งค่าการจำลอง</h2>
         <fieldset class="setup-group"><legend>ช่วงเวลาจำลอง</legend>
           <div class="setup-fields">
             <div class="field" id="timePicker"><label id="timeLabel" for="startTime">เริ่มที่เวลา</label><select class="app-select" id="startTime" disabled><option value="">กำลังอ่านเวลา…</option></select></div>
@@ -81,8 +120,8 @@
         <fieldset class="setup-group" id="circuitSettings" hidden><legend>วงจรตู้ชาร์จ 50 kW</legend>
           <div id="matlabSettings" class="setup-fields">
             <div class="field"><label for="referenceVoltage">แรงดันอ้างอิง (V)</label><input id="referenceVoltage" type="number" required min="200" max="1000" value="400"></div>
-            <div class="field"><label for="initialSoc">ประจุแบตเตอรี่เริ่มต้น (%)</label><input id="initialSoc" type="number" required min="5" max="95" value="20"></div>
-            <div class="field"><label for="duration">เวลาที่จำลองวงจรต่อรอบ (วินาที)</label><select class="app-select" id="duration"><option>0.2</option><option selected>0.5</option><option>1</option><option>2</option></select></div>
+            <div class="field"><label for="initialSoc">ประจุเริ่มต้น (%)</label><input id="initialSoc" type="number" required min="5" max="95" value="20"></div>
+            <div class="field"><label for="duration">เวลาวงจร (s/รอบ)</label><select class="app-select" id="duration"><option>0.2</option><option selected>0.5</option><option>1</option><option>2</option></select></div>
           </div>
         </fieldset>
         <div class="dock-footer">
@@ -94,24 +133,7 @@
         </div>
           <div id="batchContext" class="view-context" hidden><strong id="viewContext"></strong><span id="transportHint"></span></div>
         </div>
-        <div id="engineBar" class="engine-bar" hidden><div><strong>คิว MATLAB</strong><span id="engineText" role="status">กำลังตรวจคิว…</span></div><a id="activeBatchLink" hidden>เปิดชุดที่กำลังรัน →</a><button id="latestGraph" type="button" hidden>ดูผลวัดล่าสุด</button></div>
-      </section>
-      <section id="dailyOverview" class="plot-dock" aria-label="กราฟโหลด">
-        <div class="scope-heading"><div><span>โหลดรวมของพื้นที่ · % ของพิกัดหม้อแปลง</span><h2>ก่อนและหลังจัดสรรกำลังชาร์จ</h2></div>
-          <div class="plot-modes" role="group" aria-label="ช่วงข้อมูลบนกราฟ"><button id="livePlot" aria-pressed="true">ผลขณะจำลอง</button><button id="dayPlot" aria-pressed="false">ภาพรวมทั้งวัน</button></div>
-        </div>
-        <div class="scope-readout"><span class="clock-label">เวลาที่จำลองถึง</span><strong id="timeSlot">--:--</strong><div><span id="playbackState" class="playback-state">พร้อมเริ่ม</span> <span id="recordProgress">ยังไม่มีผลคำนวณ</span></div><span id="chartRange" class="chart-range">% ของพิกัดหม้อแปลง</span></div>
-        <div class="scope-plot">
-          <div id="liveCanvas" class="chart-box"><canvas id="loadChart" aria-label="กราฟโหลดตามเวลาที่จำลอง" role="img"></canvas></div>
-          <div id="dayCanvas" class="chart-box" hidden><canvas id="overviewChart" aria-label="กราฟโหลดที่คำนวณจากข้อมูลทั้งวัน" role="img"></canvas></div>
-
-        </div>
-        <div id="plotEmpty" class="plot-empty"><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 18h6l3-7 5 13 4-16 3 10h5" stroke-linejoin="round" stroke-linecap="round"/></svg><strong>รอเริ่มจำลอง</strong><span>เลือกเวลา แล้วกด “เริ่มจำลอง” เพื่อดูโหลดบนกราฟ</span></div>
-        <div id="plotComparison" class="plot-comparison" hidden>
-          <span id="comparisonTime"></span>
-          <dl><div><dt>ก่อนจัดสรร</dt><dd id="comparisonBefore"></dd></div><div><dt>หลังจัดสรร</dt><dd id="comparisonAfter"></dd></div><div><dt>เกณฑ์ของรอบนี้</dt><dd id="comparisonLimit"></dd></div></dl>
-        </div>
-        <p class="plot-caption" id="daySource">แกนตั้งแสดงโหลดเทียบกับพิกัดหม้อแปลง (%)</p>
+        <div id="engineBar" class="engine-bar" hidden><div><strong>คิว MATLAB</strong><span id="engineText" role="status">กำลังตรวจคิว…</span></div><a id="activeBatchLink" hidden>เปิดชุดที่กำลังรัน →</a></div>
       </section>
     </div>
     <div id="dashboardMessage" class="dashboard-message" role="alert" hidden></div>
@@ -161,15 +183,48 @@
       </section>
     </section>
     <section id="matlabResults" class="matlab-results" hidden>
-      <div class="section-heading"><h2>ผลวงจรตู้ตัวแทน 50 kW</h2><span id="batchMessage" role="status">เลือกช่วงเวลาแล้วกดเริ่ม</span></div>
-      <p id="latestMeasurement" class="latest-measurement" hidden></p>
-
+      <header class="circuit-heading">
+        <h2>ผลวงจรตู้ตัวแทน 50 kW</h2>
+        <span id="batchMessage" class="circuit-state" role="status">เลือกช่วงเวลาแล้วกดเริ่ม</span>
+      </header>
       <div id="batch" hidden>
-        <p><span id="progressText"></span> · <a id="exportCsv">ดาวน์โหลด CSV</a></p>
-    <article class="panel lab-chart"><div class="section-heading"><h2>กำลังที่สั่ง เทียบกับกำลังที่วัดได้</h2><span>แกนเวลา = เวลาโหลดที่เลือก</span></div><div class="lab-chart-box"><canvas id="comparisonChart" role="img" aria-label="กราฟเปรียบเทียบกำลังเป้าหมายกับกำลังเฉลี่ยแต่ละเวลา"></canvas></div><p class="lab-muted">แต่ละจุดแทนการทดลองตู้หนึ่งตู้ ณ เวลาโหลดที่ระบุ เส้นประคือกำลังที่สั่ง เส้นทึบคือกำลังที่วัดได้เฉลี่ยในช่วงท้าย 20% ของรอบนั้น</p></article>
-    <article class="panel auto-table-panel"><div class="section-heading"><h2>คำสั่งและผลแยกตามเวลา</h2><span>กด “ดูกราฟ” เพื่อดูผลวงจรละเอียด</span></div><div class="auto-table-scroll" tabindex="0" role="region" aria-label="ตารางผล MATLAB แยกตามเวลา"><table><thead><tr><th>เวลา</th><th>ตู้ 50 kW<br>ที่กำลังชาร์จ</th><th>เป้าหมาย<br>kW / A</th><th>ผลวัดเฉลี่ยช่วงท้าย<br>กำลัง / แรงดัน / กระแส</th><th>กำลังวัดเทียบเป้า<br><small>+ สูงกว่า / − ต่ำกว่า</small></th><th>ความนิ่งช่วงท้าย</th><th>หม้อแปลงหลังจัดสรร</th><th>สถานะ / ผล</th></tr></thead><tbody id="rows"></tbody></table></div></article>
-    <section id="detail" class="panel lab-chart" hidden><div class="section-heading"><h2 id="detailTitle">ผลวงจร</h2><button id="closeDetail">ปิดกราฟละเอียด</button></div><p id="detailSummary" class="lab-muted"></p><div class="auto-detail-grid"><div><h3>กำลัง (kW)</h3><div class="lab-chart-box"><canvas id="detailPower" role="img" aria-label="กราฟกำลังวงจรรอบที่เลือก"></canvas></div></div><div><h3>กระแส (A)</h3><div class="lab-chart-box"><canvas id="detailCurrent" role="img" aria-label="กราฟกระแสวงจรรอบที่เลือก"></canvas></div></div><div><h3>แรงดันแบตเตอรี่ (V)</h3><div class="lab-chart-box"><canvas id="detailVoltage" role="img" aria-label="กราฟแรงดันแบตเตอรี่รอบที่เลือก"></canvas></div></div></div></section>
-  </div>
+        <div class="circuit-toolbar"><span id="progressText"></span><a id="exportCsv">ดาวน์โหลด CSV ↓</a></div>
+        <article class="panel lab-chart circuit-plot">
+          <div class="section-heading"><h3>กำลังเป้าหมายและผลวัดรายเวลา</h3></div>
+          <div class="lab-chart-box"><canvas id="comparisonChart" role="img" aria-label="กำลังเป้าหมายและกำลังเฉลี่ยที่วัดได้ของตู้ตัวแทน เทียบตามเวลาในตารางโหลด"></canvas></div>
+          <p class="lab-muted">เป้าหมายมาจากการจัดสรรรายเวลา ผลวัดเป็นค่าเฉลี่ยช่วงท้าย 20% ของแต่ละรอบ ช่องว่างในชุดผลวัดหมายถึงยังไม่มีค่าจาก MATLAB</p>
+        </article>
+        <article class="panel auto-table-panel">
+          <div class="section-heading"><h3>ผลการทดลองแต่ละรอบ</h3></div>
+          <div class="auto-table-scroll" tabindex="0" role="region" aria-label="ตารางผล MATLAB แยกตามเวลา"><table>
+            <thead><tr><th>เวลาโหลด</th><th>ตู้ที่ชาร์จ<br>ขนาด 50 kW</th><th>เป้าหมายต่อตู้</th><th>ผลวัดช่วงท้าย</th><th>ผลวัดเทียบเป้า</th><th>ความนิ่งช่วงท้าย</th><th>หม้อแปลงหลังจัดสรร</th><th>สถานะรอบ</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table></div>
+        </article>
+        <section id="detail" class="panel lab-chart circuit-plot" hidden>
+          <div class="section-heading"><h3 id="detailTitle">สัญญาณในวงจร</h3><button id="closeDetail">ปิดกราฟ</button></div>
+          <div class="wave-controls">
+          <div class="wave-selector" role="group" aria-label="เลือกสัญญาณจากวงจร">
+            <button type="button" data-wave="power_kW" aria-pressed="true">กำลัง</button>
+            <button type="button" data-wave="current_A" aria-pressed="false">กระแส</button>
+            <button type="button" data-wave="voltage_V" aria-pressed="false">แรงดัน</button>
+          </div>
+          <div class="wave-selector" role="group" aria-label="เลือกช่วงเวลาภายในวงจร">
+            <button type="button" data-window="full" aria-pressed="true">ทั้งรอบ</button>
+            <button type="button" data-window="tail" aria-pressed="false">ขยายช่วงเฉลี่ย</button>
+          </div>
+          </div>
+          <div class="lab-chart-box"><canvas id="waveChart" role="img" aria-label="สัญญาณจากวงจรตามเวลาใน Simulink"></canvas></div>
+          <p id="detailSummary" class="lab-muted"></p>
+          <dl class="circuit-values wave-stats">
+            <div><dt id="waveMeanLabel">กำลังเฉลี่ยช่วงท้าย</dt><dd id="wavePower"></dd></div>
+            <div><dt>กำลังต่ำสุด–สูงสุดช่วงท้าย</dt><dd id="waveRange"></dd></div>
+            <div><dt>แรงดัน DC bus เฉลี่ย</dt><dd id="waveBus"></dd></div>
+            <div><dt>เวลาที่ใช้คำนวณจริง</dt><dd id="waveRuntime"></dd></div>
+            <div><dt>ความนิ่งช่วงท้าย</dt><dd id="waveStability"></dd></div>
+          </dl>
+        </section>
+      </div>
     </section>
     <details class="model-assumptions"><summary>ขอบเขตและสมมติฐานของผลจำลอง</summary><p>ใช้ Power Factor ร่วมสำหรับโหลดพื้นฐานและ EV และยังไม่คิดการสูญเสียของตู้ (η = 1) จำนวน active มาจากตารางโหลด ไม่มีการสั่งพักตู้หรือเปลี่ยนจำนวนอัตโนมัติ ขั้นต่ำ 12 kW เป็นกติกาการทดลอง ไม่ใช่ขั้นต่ำสากลของรถทุกคัน โหมด MATLAB ใช้กำลังที่จัดสรรให้ตู้ตัวแทนเพื่อตรวจผลฝั่งแบตเตอรี่</p><a href="/formulas">ดูสูตรและตัวอย่างการกระจายกำลัง →</a></details>
     <section class="project-credits">
